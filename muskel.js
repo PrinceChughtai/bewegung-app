@@ -1,0 +1,154 @@
+/* Muskelfigur: Quaternius "Superhero Male" (CC0) in model/. CPU-Skinning, ein gemeinsamer WebGL2-Kontext.
+   Ohne WebGL2 oder ohne Modell bleibt figur.js bei der Strichfigur. */
+(function(){
+'use strict';
+var base=(document.currentScript&&document.currentScript.src||'').replace(/[^\/]*$/,'')+'model/';
+var D=Math.PI/180,M=null,gl=null,cv=null,prog=null,flat=null,state='loading';
+
+function mx(a,b){var r=new Array(9);for(var i=0;i<3;i++)for(var j=0;j<3;j++)r[i*3+j]=a[i*3]*b[j]+a[i*3+1]*b[3+j]+a[i*3+2]*b[6+j];return r}
+function mv(m,v){return[m[0]*v[0]+m[1]*v[1]+m[2]*v[2],m[3]*v[0]+m[4]*v[1]+m[5]*v[2],m[6]*v[0]+m[7]*v[1]+m[8]*v[2]]}
+function add(a,b){return[a[0]+b[0],a[1]+b[1],a[2]+b[2]]}
+function sub(a,b){return[a[0]-b[0],a[1]-b[1],a[2]-b[2]]}
+function norm(a){var l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]}
+function qm(q){var x=q[0],y=q[1],z=q[2],w=q[3];return[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w),2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w),2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]}
+/* kürzeste Drehung von Richtung a nach b */
+function between(a,b){a=norm(a);b=norm(b);var c=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],w=1+a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  var q=[c[0],c[1],c[2],w],l=Math.hypot(q[0],q[1],q[2],q[3])||1;return qm([q[0]/l,q[1]/l,q[2]/l,q[3]/l])}
+/* Mischung zweier Drehungen (orthonormalisiert) */
+function blend(a,b,t){var m=a.map(function(v,i){return v+(b[i]-v)*t});
+  var x=norm([m[0],m[3],m[6]]),y=[m[1],m[4],m[7]],d=x[0]*y[0]+x[1]*y[1]+x[2]*y[2];y=norm([y[0]-x[0]*d,y[1]-x[1]*d,y[2]-x[2]*d]);
+  var z=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]];return[x[0],y[0],z[0],x[1],y[1],z[1],x[2],y[2],z[2]]}
+
+function img(n){return new Promise(function(ok,no){var i=new Image();i.onload=function(){ok(i)};i.onerror=no;i.src=base+n})}
+function get(n,t){return fetch(base+n).then(function(r){if(!r.ok)throw new Error(n);return r[t]()})}
+
+function build(g,bin,imgs){
+  var CT={5121:Uint8Array,5123:Uint16Array,5125:Uint32Array,5126:Float32Array},NC={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16};
+  function acc(i){var a=g.accessors[i],v=g.bufferViews[a.bufferView],T=CT[a.componentType],n=NC[a.type],sz=T.BYTES_PER_ELEMENT*n,st=v.byteStride||sz,off=(v.byteOffset||0)+(a.byteOffset||0);
+    var out=new T(a.count*n),dv=new Uint8Array(out.buffer),src=new Uint8Array(bin);for(var k=0;k<a.count;k++)dv.set(src.subarray(off+k*st,off+k*st+sz),k*sz);return out}
+  var nodes=g.nodes,parent=[],W=[],names={};
+  nodes.forEach(function(n,i){(n.children||[]).forEach(function(c){parent[c]=i})});
+  function world(i){if(W[i])return W[i];var n=nodes[i],R=qm(n.rotation||[0,0,0,1]),t=n.translation||[0,0,0];
+    if(parent[i]===undefined)return W[i]={R:R,t:t};var p=world(parent[i]);return W[i]={R:mx(p.R,R),t:add(p.t,mv(p.R,t))}}
+  nodes.forEach(function(n,i){world(i);names[n.name]=i});
+  var joints=g.skins[0].joints,order=[];
+  (function walk(i){order.push(i);(nodes[i].children||[]).forEach(walk)})(names.pelvis);
+  var parts=[],minY=1e9,maxY=-1e9;
+  nodes.forEach(function(n){if(n.mesh===undefined)return;g.meshes[n.mesh].primitives.forEach(function(p){var a=p.attributes;
+    var P={pos:acc(a.POSITION),nor:acc(a.NORMAL),uv:acc(a.TEXCOORD_0),j:acc(a.JOINTS_0),w:acc(a.WEIGHTS_0),idx:acc(p.indices),mat:g.materials[p.material].name};
+    P.n=P.pos.length/3;P.out=new Float32Array(P.n*3);P.on=new Float32Array(P.n*3);P.extra=new Float32Array(P.n*2);
+    for(var k=0;k<P.n;k++){var y=P.pos[k*3+1];minY=Math.min(minY,y);maxY=Math.max(maxY,y)}parts.push(P)})});
+  var scale=1/(maxY-minY);
+  /* Hose (Bauchnabel bis Knie) und Muskelgruppen je Punkt */
+  var pelY=world(names.pelvis).t[1],knY=world(names.calf_l).t[1];
+  var group=joints.map(function(ni){var n=nodes[ni].name,s=/_l(_|$)/.test(n)?'L':'R';
+    if(/^(upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)/.test(n))return'arm'+s;
+    if(/^(thigh|calf|foot|ball)/.test(n))return'leg'+s;
+    if(/^(spine|pelvis)/.test(n))return'trunk';return''});
+  var lower=joints.map(function(ni){return/^(pelvis|spine|thigh|calf)/.test(nodes[ni].name)?1:0});
+  parts.forEach(function(P){P.grp=[];for(var k=0;k<P.n;k++){var g2={},low=0;for(var i=0;i<4;i++){var j=P.j[k*4+i],w=P.w[k*4+i];if(group[j])g2[group[j]]=(g2[group[j]]||0)+w;low+=lower[j]*w}
+    P.grp.push(g2);var y=P.pos[k*3+1];P.extra[k*2+1]=P.mat==='MI_Superhero_Male'&&low>.5&&y<pelY+.1&&y>knY+.03?1:0}});
+  M={parts:parts,joints:joints,order:order,parent:parent,world:W,names:names,nodes:nodes,scale:scale,imgs:imgs};
+}
+
+/* Pose aus den Gelenk-Winkel-Matrizen von figur.js (F) → Hautpunkte + Gelenkpunkte J */
+function pose(F){
+  var N=M.names,W=M.world,Dm={},pos={},down=[0,-1,0];
+  function bp(n){return W[N[n]].t}
+  Dm.pelvis=blend(F.R0,F.Tr,.35);Dm.spine_01=blend(F.R0,F.Tr,.75);Dm.spine_02=F.Tr;Dm.spine_03=F.Tr;
+  Dm.neck_01=blend(F.Tr,F.He,.5);Dm.Head=F.He;
+  ['L','R'].forEach(function(S){var l='_'+S.toLowerCase(),s=S==='L'?1:-1,a=F[S];
+    var up=mv(a.A,down),tr=mv(F.Tr,down),el=Math.acos(Math.max(-1,Math.min(1,up[0]*tr[0]+up[1]*tr[1]+up[2]*tr[2])))/D;
+    var lift=Math.max(0,el-50)/130*24*s*D,c=Math.cos(lift),sn=Math.sin(lift);
+    Dm['clavicle'+l]=mx(F.Tr,[c,-sn,0,sn,c,0,0,0,1]);
+    var au=between(sub(bp('lowerarm'+l),bp('upperarm'+l)),down),af=between(sub(bp('hand'+l),bp('lowerarm'+l)),down);
+    Dm['upperarm'+l]=mx(a.A,au);Dm['lowerarm'+l]=mx(a.Af,af);Dm['hand'+l]=mx(a.Af,af);
+    var lt=between(sub(bp('calf'+l),bp('thigh'+l)),down),lc=between(sub(bp('foot'+l),bp('calf'+l)),down);
+    Dm['thigh'+l]=mx(a.H,lt);Dm['calf'+l]=mx(a.Hk,lc);Dm['foot'+l]=mx(a.Ft,lc)});
+  M.order.forEach(function(i){var n=M.nodes[i].name,p=M.parent[i],pn=M.nodes[p].name;
+    if(!Dm[n])Dm[n]=Dm[pn];
+    pos[n]=n==='pelvis'?[0,0,0]:add(pos[pn],mv(Dm[pn],sub(W[i].t,W[p].t)))});
+  var mats=M.joints.map(function(i){var n=M.nodes[i].name,R=Dm[n];if(!R||!pos[n])return null;return{R:R,t:sub(pos[n],mv(R,W[i].t))}});
+  var s=M.scale,min=1e9;
+  M.parts.forEach(function(P){var p=P.pos,q=P.nor,o=P.out,on=P.on,J=P.j,w=P.w;
+    for(var k=0;k<P.n;k++){var x=p[k*3],y=p[k*3+1],z=p[k*3+2],nx=q[k*3],ny=q[k*3+1],nz=q[k*3+2],X=0,Y=0,Z=0,A=0,B=0,C=0;
+      for(var i=0;i<4;i++){var wt=w[k*4+i];if(!wt)continue;var m=mats[J[k*4+i]];if(!m)continue;var R=m.R,t=m.t;
+        X+=wt*(R[0]*x+R[1]*y+R[2]*z+t[0]);Y+=wt*(R[3]*x+R[4]*y+R[5]*z+t[1]);Z+=wt*(R[6]*x+R[7]*y+R[8]*z+t[2]);
+        A+=wt*(R[0]*nx+R[1]*ny+R[2]*nz);B+=wt*(R[3]*nx+R[4]*ny+R[5]*nz);C+=wt*(R[6]*nx+R[7]*ny+R[8]*nz)}
+      o[k*3]=X*s;o[k*3+1]=Y*s;o[k*3+2]=Z*s;on[k*3]=A;on[k*3+1]=B;on[k*3+2]=C;if(Y*s<min)min=Y*s}});
+  function at(n){var v=pos[n];return[v[0]*s,v[1]*s-min,v[2]*s]}
+  var J={pel:at('pelvis'),neck:at('neck_01')},h=add(pos.Head,mv(Dm.Head,[0,.1,.02]));J.head=[h[0]*s,h[1]*s-min,h[2]*s];
+  ['L','R'].forEach(function(S){var l='_'+S.toLowerCase();J['sh'+S]=at('upperarm'+l);J['el'+S]=at('lowerarm'+l);J['wr'+S]=at('hand'+l);J['ha'+S]=at('middle_02'+l);
+    J['hp'+S]=at('thigh'+l);J['kn'+S]=at('calf'+l);J['an'+S]=at('foot'+l);J['to'+S]=at('ball_leaf'+l)});
+  M.parts.forEach(function(P){for(var k=1;k<P.n*3;k+=3)P.out[k]-=min});
+  return J}
+
+/* ---------- WebGL ---------- */
+var CAM='uniform vec3 uT;uniform vec2 uYaw,uPit,uSize;uniform float uDist,uFoc;'+
+ 'vec4 proj(vec3 v){vec3 a=v-uT;float x=uYaw.x*a.x+uYaw.y*a.z,z=-uYaw.y*a.x+uYaw.x*a.z;float y=uPit.x*a.y-uPit.y*z,z2=uPit.y*a.y+uPit.x*z;'+
+ 'float d=uDist-z2;return vec4(x*uFoc*2./uSize.x,y*uFoc*2./uSize.y,((d-uDist)/3.)*d,d);}';
+var VS='#version 300 es\nin vec3 p,n;in vec2 uv,ex;out vec3 vP,vN;out vec2 vU,vE;'+CAM+
+ 'vec3 rot(vec3 a){float x=uYaw.x*a.x+uYaw.y*a.z,z=-uYaw.y*a.x+uYaw.x*a.z;return vec3(x,uPit.x*a.y-uPit.y*z,uPit.y*a.y+uPit.x*z);}'+
+ 'void main(){gl_Position=proj(p);vP=rot(p);vN=rot(n);vU=uv;vE=ex;}';
+var FS='#version 300 es\nprecision highp float;in vec3 vP,vN;in vec2 vU,vE;out vec4 o;uniform sampler2D uTex,uNor;uniform vec3 uAcc;uniform int uKind;'+
+ 'void main(){vec3 N=normalize(vN);vec3 base;'+
+ 'if(uKind==0){base=texture(uTex,vU).rgb;vec3 m=texture(uNor,vU).xyz*2.-1.;vec3 q1=dFdx(vP),q2=dFdy(vP);vec2 s1=dFdx(vU),s2=dFdy(vU);'+
+ 'vec3 a=cross(q2,N),b=cross(N,q1);vec3 T=a*s1.x+b*s2.x,B=a*s1.y+b*s2.y;float k=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));'+
+ 'N=normalize(mat3(T*k,-B*k,N)*vec3(m.xy*1.3,m.z));if(vE.y>.5)base=vec3(.13,.14,.16);base=mix(base,uAcc*(.55+.7*dot(base,vec3(.33))),vE.x*.62);}'+
+ 'else if(uKind==1){base=texture(uTex,vU).rgb;}else{base=vec3(.12,.08,.06);}'+
+ 'float key=max(dot(N,normalize(vec3(-.45,.55,.7))),0.),fill=max(dot(N,normalize(vec3(.8,.1,.35))),0.),rim=pow(1.-abs(N.z),3.);'+
+ 'o=vec4(base*(.38+.72*key+.22*fill)+rim*.12,1.);}';
+var VS2='#version 300 es\nin vec3 p;'+CAM+'void main(){gl_Position=proj(p);}';
+var FS2='#version 300 es\nprecision mediump float;uniform vec4 uC;out vec4 o;void main(){o=uC;}';
+
+function sh(t,src){var s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
+function link(v,f,attr){var p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));attr.forEach(function(a,i){gl.bindAttribLocation(p,i,a)});gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p}
+function tex(i){var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,i);gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);return t}
+var dyn,T={};
+function init(){
+  cv=document.createElement('canvas');gl=cv.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:true});if(!gl)throw new Error('kein WebGL2');
+  cv.addEventListener('webglcontextlost',function(){state='failed'});
+  prog=link(VS,FS,['p','n','uv','ex']);flat=link(VS2,FS2,['p']);dyn=gl.createBuffer();
+  T.skin=tex(M.imgs[0]);T.nor=tex(M.imgs[1]);T.eye=tex(M.imgs[2]);
+  function buf(data,usage,target){var b=gl.createBuffer();target=target||gl.ARRAY_BUFFER;gl.bindBuffer(target,b);gl.bufferData(target,data,usage||gl.STATIC_DRAW);return b}
+  M.parts.forEach(function(P){P.vao=gl.createVertexArray();gl.bindVertexArray(P.vao);
+    function at(i,b,n){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,0,0)}
+    P.bp=buf(P.out,gl.DYNAMIC_DRAW);at(0,P.bp,3);P.bn=buf(P.on,gl.DYNAMIC_DRAW);at(1,P.bn,3);at(2,buf(P.uv),2);P.be=buf(P.extra,gl.DYNAMIC_DRAW);at(3,P.be,2);
+    buf(P.idx,gl.STATIC_DRAW,gl.ELEMENT_ARRAY_BUFFER);P.type=P.idx instanceof Uint16Array?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT});
+  gl.bindVertexArray(null)}
+
+/* o: {w,h,F,hl,acc,cam:{yaw,pitch,tgt,dist,foc},shapes:[{tri|line,color}]} → fertiges Canvas */
+function render(o){
+  var dpr=o.dpr,W=Math.round(o.w*dpr),H=Math.round(o.h*dpr);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  gl.viewport(0,0,W,H);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  var c=o.cam;
+  function cam(p){gl.useProgram(p);function u(n){return gl.getUniformLocation(p,n)}
+    gl.uniform3fv(u('uT'),c.tgt);gl.uniform2f(u('uYaw'),Math.cos(c.yaw),Math.sin(c.yaw));gl.uniform2f(u('uPit'),Math.cos(c.pitch),Math.sin(c.pitch));
+    gl.uniform2f(u('uSize'),o.w,o.h);gl.uniform1f(u('uDist'),c.dist);gl.uniform1f(u('uFoc'),c.foc);return u}
+  /* Boden und Requisiten */
+  var u2=cam(flat);gl.bindVertexArray(null);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);gl.bindBuffer(gl.ARRAY_BUFFER,dyn);gl.enableVertexAttribArray(0);
+  o.shapes.forEach(function(s){gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(s.v),gl.DYNAMIC_DRAW);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+    var a=s.color[3];gl.uniform4f(u2('uC'),s.color[0]/255*a,s.color[1]/255*a,s.color[2]/255*a,a);gl.depthMask(!s.soft);
+    gl.drawArrays(s.line?gl.LINES:gl.TRIANGLES,0,s.v.length/3)});
+  gl.depthMask(true);gl.disable(gl.POLYGON_OFFSET_FILL);gl.disable(gl.BLEND);
+  /* Figur */
+  var u=cam(prog);gl.uniform1i(u('uTex'),0);gl.uniform1i(u('uNor'),1);gl.uniform3f(u('uAcc'),o.acc[0]/255,o.acc[1]/255,o.acc[2]/255);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,T.nor);gl.activeTexture(gl.TEXTURE0);
+  var key=o.hl.join();
+  M.parts.forEach(function(P){var body=P.mat==='MI_Superhero_Male',eye=P.mat==='MI_Eyes';
+    gl.bindVertexArray(P.vao);
+    if(P.key!==key){P.key=key;for(var k=0;k<P.n;k++){var s=0;o.hl.forEach(function(h){s+=P.grp[k][h]||0});P.extra[k*2]=body?Math.min(1,s):0}gl.bindBuffer(gl.ARRAY_BUFFER,P.be);gl.bufferSubData(gl.ARRAY_BUFFER,0,P.extra)}
+    gl.bindBuffer(gl.ARRAY_BUFFER,P.bp);gl.bufferSubData(gl.ARRAY_BUFFER,0,P.out);gl.bindBuffer(gl.ARRAY_BUFFER,P.bn);gl.bufferSubData(gl.ARRAY_BUFFER,0,P.on);
+    gl.uniform1i(u('uKind'),body?0:eye?1:2);gl.bindTexture(gl.TEXTURE_2D,eye?T.eye:T.skin);
+    gl.drawElements(gl.TRIANGLES,P.idx.length,P.type,0)});
+  gl.bindVertexArray(null);
+  return cv}
+
+Promise.all([get('man.gltf','json'),get('man.bin','arrayBuffer'),Promise.all(['skin.jpg','normal.jpg','eye.jpg'].map(img))])
+ .then(function(r){build(r[0],r[1],r[2]);init();state='ready'})
+ .catch(function(e){state='failed';console.warn('Muskelfigur nicht geladen:',e.message||e)});
+window.Muskel={state:function(){return state},pose:pose,render:render};
+})();

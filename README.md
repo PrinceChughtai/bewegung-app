@@ -22,4 +22,6 @@ Einfache Web-App (PWA). Sie misst Beweglichkeit per Handy-Video. Ganzer Körper 
 - `sw.js`: Service Worker, cached alles für Offline-Nutzung.
 
 ## Lizenz
+Figur: „Superhero Male“ aus den Universal Base Characters von Quaternius, CC0. https://quaternius.com
+
 MediaPipe (Bundle, WASM, Modell Pose Landmarker) steht unter der Apache License 2.0, © Google LLC. https://github.com/google-ai-edge/mediapipe
