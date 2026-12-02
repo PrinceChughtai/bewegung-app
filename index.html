@@ -394,6 +394,8 @@ function overlayPlayer(host,blob,series,k){
   function draw(){drawPose(cv,v,series,rows,Math.round(v.currentTime*series.fps))}
   function tick(){draw();if(!v.paused&&!v.ended)raf=requestAnimationFrame(tick)}
   v.addEventListener('play',tick);v.addEventListener('seeked',draw);v.addEventListener('loadeddata',draw);v.addEventListener('timeupdate',draw);
+  /* iPhone zeigt ohne Sprung kein erstes Bild (schwarz). Kleiner Sprung erzwingt das Bild. */
+  v.addEventListener('loadedmetadata',function(){if(v.currentTime===0)v.currentTime=.001},{once:true});v.load();
   return{v:v,draw:draw,wrap:wrap}}
 
 /* ---------- Auswertungs-Ansicht ---------- */
@@ -406,7 +408,9 @@ async function scanView(m,t,mid,done){
   async function run1(force){
     if(!rec.pose||force){
       shell('<div class="card stack"><b id="pt">Modell lädt …</b><div class="bar"><i id="pb" style="width:0%"></i></div><p class="muted small">Die Auswertung läuft auf dem Gerät. Das Video verlässt es nicht.</p></div>');
-      try{rec.pose=await analyze(rec.blob,function(p){var b=$('#pb',ov);if(b){b.style.width=Math.round(p*100)+'%';$('#pt',ov).textContent='Körper wird erkannt … '+Math.round(p*100)+' %'}},function(s){var e=$('#pt',ov);if(e)e.textContent=s});await put('medien',rec)}
+      try{rec.pose=await analyze(rec.blob,function(p){var b=$('#pb',ov);if(b){b.style.width=Math.round(p*100)+'%';$('#pt',ov).textContent='Körper wird erkannt … '+Math.round(p*100)+' %'}},function(s){var e=$('#pt',ov);if(e)e.textContent=s});await put('medien',rec);
+        /* iPhone/Safari: Nach dem Speichern ist das alte Blob-Objekt oft nicht mehr abspielbar (schwarzes Video). Frisch aus der Datenbank lesen. */
+        var fresh=await get('medien',mid);if(fresh&&fresh.blob)rec=fresh}
       catch(e){shell('<div class="stop"><b>Auswertung nicht möglich.</b> '+esc(e&&e.message||e)+'<br>Trage den Wert von Hand ein.</div>');return}}
     show()}
   function show(){
