@@ -64,8 +64,8 @@ var DEMO={
  lat:{view:90,hl:['armL','armR'],stick:'both',wall:1,keys:[
   {p:ext(STAND,{sfL:20,sfR:20,saL:0,saR:0,efL:0,efR:0,srL:-90,srR:-90}),c:'A: Rücken an der Wand. Stab schulterbreit, Handflächen oben.'},
   {p:ext(STAND,{sfL:170,sfR:170,saL:0,saR:0,efL:0,efR:0,srL:-90,srR:-90}),c:'Arme hoch, bis der untere Rücken die Wand verlässt.'},
-  {p:{tf:48,nf:38,hfL:118,hfR:118,kfL:84,kfR:84,haL:6,haR:6,sfL:55,sfR:55,saL:0,saR:0,efL:0,efR:0,srL:-90,srR:-90},c:'B: Auf den Boden setzen. Knie anziehen, Rücken rund, Stirn auf die Knie.',nowall:1},
-  {p:{tf:48,nf:38,hfL:118,hfR:118,kfL:84,kfR:84,haL:6,haR:6,sfL:155,sfR:155,saL:0,saR:0,efL:0,efR:0,srL:-90,srR:-90},c:'Stab nach vorn oben heben. Grenze: Stirn löst sich von den Knien.',nowall:1}]},
+  {p:{tf:22,nf:50,hfL:150,hfR:150,kfL:122,kfR:122,haL:8,haR:8,sfL:75,sfR:75,saL:0,saR:0,efL:0,efR:0,srL:-90,srR:-90},c:'B: Auf den Boden setzen, Gesäß am Boden. Knie hoch, Füße flach. Rücken rund, Stirn auf die Knie, Stab vor den Schienbeinen.',nowall:1},
+  {p:{tf:22,nf:50,hfL:150,hfR:150,kfL:122,kfR:122,haL:6,haR:6,sfL:155,sfR:155,saL:0,saR:0,efL:0,efR:0,srL:-90,srR:-90},c:'Arme gestreckt nach vorn oben heben. Stirn bleibt auf den Knien. Löst sie sich: Grenze, dort stoppen.',nowall:1}]},
  brust:{view:180,vp:55,hl:['armL','armR'],bench:1,keys:[
   {p:ext(BANK,{saL:95,saR:95,efL:0,efR:0,srL:-90,srR:-90}),c:'Auf eine Kiste setzen. Arme seitlich auf Ohrhöhe, Daumen nach hinten.'},
   {p:ext(BANK,{saL:95,saR:95,shL:45,shR:45,efL:0,efR:0,srL:-90,srR:-90}),c:'Helfer zieht die Daumen nach hinten. Von oben messen. Ziel: 45° hinter der Körperlinie.'}]},
