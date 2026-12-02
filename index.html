@@ -320,20 +320,31 @@ function calcRows(F,k,ctx){ctx=ctx||{H:175,Hdef:true};
     return out})}
 function fmtVal(r){return r.val===r.val&&r.val!==''?(typeof r.val==='number'?String(r.val).replace('.',','):r.val):'–'}
 
-async function analyze(blob,prog){
-  var pl=await getPose(),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
-  var u=URL.createObjectURL(blob);v.src=u;
-  await new Promise(function(res,rej){v.onloadedmetadata=res;v.onerror=function(){rej(new Error('Video nicht lesbar'))}});
-  if(!isFinite(v.duration)){v.currentTime=1e7;await new Promise(function(r){v.onseeked=r;v.ontimeupdate=r});v.onseeked=null;v.ontimeupdate=null}
+/* Wartet auf ein Ereignis, bricht nach ms mit klarer Meldung ab (sonst hängt die Auswertung still). */
+function wait(p,ms,msg){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error(msg))},ms)})])}
+async function analyze(blob,prog,stage){
+  stage=stage||function(){};
+  stage('Modell lädt (ca. 20 MB, nur beim ersten Mal) …');
+  var pl=await wait(getPose(),90000,'Modell nicht geladen. Internet prüfen, Seite neu laden.');
+  stage('Video wird geöffnet …');
+  /* iPhone/Safari: Video muss im Dokument hängen, sonst kommen keine Ereignisse. */
+  var v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
+  v.style.cssText='position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0';document.body.appendChild(v);
+  var u=URL.createObjectURL(blob);v.src=u;v.load();
+  try{
+  await wait(new Promise(function(res,rej){v.onloadedmetadata=res;v.onerror=function(){rej(new Error('Video-Format nicht lesbar. In der App aufnehmen oder als MP4 speichern.'))}}),20000,'Video lädt nicht. In der App neu aufnehmen.');
+  if(!isFinite(v.duration)){v.currentTime=1e7;await wait(new Promise(function(r){v.onseeked=r;v.ontimeupdate=r}),10000,'Videolänge unbekannt.');v.onseeked=null;v.ontimeupdate=null}
   var dur=v.duration;if(!isFinite(dur)||dur<=0)throw new Error('Video ohne Länge');
   var n=Math.max(1,Math.min(Math.floor(dur*FPS),600)),frames=[];
-  if(v.readyState<2)await new Promise(function(r){v.onloadeddata=r});
+  if(v.readyState<2){try{await v.play();v.pause()}catch(e){}if(v.readyState<2)await wait(new Promise(function(r){v.onloadeddata=r}),15000,'Videobild lädt nicht.')}
+  stage('Körper wird erkannt …');
   for(var i=0;i<n;i++){
-    var t=i/FPS;v.currentTime=t;await new Promise(function(r){v.onseeked=r});
+    var t=i/FPS;v.currentTime=t;await wait(new Promise(function(r){v.onseeked=r}),8000,'Video springt nicht (Bild '+i+'). In der App neu aufnehmen.');
     frames.push(pack(pl.detectForVideo(v,tsNext()),t));
     if(prog&&i%3===0){prog((i+1)/n);await new Promise(function(r){setTimeout(r,0)})}}
-  var w=v.videoWidth,h=v.videoHeight;URL.revokeObjectURL(u);if(prog)prog(1);
+  var w=v.videoWidth,h=v.videoHeight;if(prog)prog(1);
   return{v:1,fps:FPS,w:w,h:h,dur:dur,frames:frames}}
+  finally{URL.revokeObjectURL(u);v.remove()}}
 
 function drawPose(cv,vd,series,rows,idx){
   var w=series.w||vd.videoWidth||640,h=series.h||vd.videoHeight||480;if(cv.width!==w){cv.width=w;cv.height=h}
@@ -368,7 +379,7 @@ async function scanView(m,t,mid,done){
   async function run1(force){
     if(!rec.pose||force){
       shell('<div class="card stack"><b id="pt">Modell lädt …</b><div class="bar"><i id="pb" style="width:0%"></i></div><p class="muted small">Die Auswertung läuft auf dem Gerät. Das Video verlässt es nicht.</p></div>');
-      try{rec.pose=await analyze(rec.blob,function(p){var b=$('#pb',ov);if(b){b.style.width=Math.round(p*100)+'%';$('#pt',ov).textContent='Körper wird erkannt … '+Math.round(p*100)+' %'}});await put('medien',rec)}
+      try{rec.pose=await analyze(rec.blob,function(p){var b=$('#pb',ov);if(b){b.style.width=Math.round(p*100)+'%';$('#pt',ov).textContent='Körper wird erkannt … '+Math.round(p*100)+' %'}},function(s){var e=$('#pt',ov);if(e)e.textContent=s});await put('medien',rec)}
       catch(e){shell('<div class="stop"><b>Auswertung nicht möglich.</b> '+esc(e&&e.message||e)+'<br>Trage den Wert von Hand ein.</div>');return}}
     show()}
   function show(){
