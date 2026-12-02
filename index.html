@@ -73,11 +73,16 @@ input[type=range]{accent-color:var(--accent);padding:0}
 .media button.meas{left:6px;right:auto;background:var(--accent);color:#fff}
 .pc{display:flex;flex-direction:column;gap:10px}
 .pgrid{align-items:start;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fig{height:300px;border-radius:12px;background:var(--bg);overflow:hidden}
+.figcap{font-weight:600;min-height:3em}
+.views{display:flex;gap:6px}.views button{min-height:40px;padding:0 12px;font-size:.9rem;flex:1}
+.pip{position:absolute;right:10px;bottom:10px;width:34%;max-width:170px;aspect-ratio:3/4;background:rgba(244,241,234,.92);border-radius:10px;overflow:hidden}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div id="app"></div>
+<script src="figur.js"></script>
 <script>
 (function(){
 'use strict';
@@ -232,7 +237,43 @@ function armRows(unitFields){return['L','R'].map(function(s,i){return{id:s.toLow
   fn:function(f,S){return ang3(f,S.hip,S.sh,S.wr)},pts:function(S){return[S.hip,S.sh,S.wr]},at:function(S){return S.sh},hints:[H_ELB,H_LEAN]}})}
 function legRows(){return[{id:'l',lab:'Links',side:'L',agg:'max',f:['la','lp'],fn:function(f,S){var a=ang3(f,S.sh,S.hip,S.an);return a!==a?NaN:180-a},pts:function(S){return[S.sh,S.hip,S.an]},at:function(S){return S.hip},hints:[H_KNEE]},
   {id:'r',lab:'Rechts',side:'R',agg:'max',f:['ra','rp'],fn:function(f,S){var a=ang3(f,S.sh,S.hip,S.an);return a!==a?NaN:180-a},pts:function(S){return[S.sh,S.hip,S.an]},at:function(S){return S.hip},hints:[H_KNEE]}]}
+/* ---------- cm-Messung: Skala aus der Körpergröße ----------
+   Kein LiDAR im Browser. Die App kennt deine Größe. Arm- und Beinlängen stehen im festen Verhältnis zur Größe
+   (Oberarm 0,186 · Unterarm 0,146 · Oberschenkel 0,245 · Unterschenkel 0,246, nach Drillis/Contini).
+   Aus den 3D-Gelenken im Video folgt: cm pro Modell-Einheit. Damit misst die App Abstände in cm. */
+var SEGR=[[11,13,.186],[13,15,.146],[23,25,.245],[25,27,.246],[12,14,.186],[14,16,.146],[24,26,.245],[26,28,.246]];
+function cmScale(F,H){var r=[];F.forEach(function(f){if(!f.lm)return;SEGR.forEach(function(s){if(Math.min(vis(f,s[0]),vis(f,s[1]))<.6)return;
+  var a=W(f,s[0]),b=W(f,s[1]),d=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);if(d>.05)r.push(s[2]*H/d)})});
+  if(r.length<6)return NaN;r.sort(function(a,b){return a-b});return r[r.length>>1]}
+function floorY(f){var y=NaN,n=0;[27,28,29,30,31,32].forEach(function(j){if(vis(f,j)>.5){n++;var v=f.w[j*3+1];if(!(v<=y))y=v}});return n>=2?y:NaN}
+function wy(f,j){return f.w[j*3+1]}
+/* fn(f,k,H) liefert cm oder NaN. Zählt: kleinster geglätteter Wert. */
+function cmRow(id,lab,fk,fn,extraHints){return{id:id,lab:lab,unit:'cm',side:'best',f:[fk],custom:function(F,ctx){
+  var H=ctx.H,k=cmScale(F,H);if(k!==k)return{val:NaN,hints:['Arme und Beine nicht deutlich genug im Bild. Die App braucht sie als Maßstab.']};
+  var ser=medianSm(F.map(function(f){return f.lm?fn(f,k,H):NaN})),bi=-1;
+  ser.forEach(function(v,i){if(v===v&&(bi<0||v<ser[bi]))bi=i});
+  if(bi<0)return{val:NaN};
+  return{val:Math.max(0,Math.round(ser[bi])),t:bi,hints:extraHints||[],sub:'Maßstab: deine Größe '+H+' cm'+(ctx.Hdef?' (Standard, trag deine Größe ein)':'')+'. Richtwert ±3–5 cm.'}}}}
+function dist3(f,a,b){var A=W(f,a),B=W(f,b);return Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])}
+function fingers(topSide){return function(f,k){if(Math.min(vis(f,19),vis(f,20))<.3)return NaN;
+  var rTop=f.lm[16*3+1]<f.lm[15*3+1];if((topSide==='R')!==rTop)return NaN;var d=dist3(f,19,20)*k-2;return d<1?0:d}}
+function kneeFloor(S){return function(f,k,H){var fl=floorY(f);if(fl!==fl||vis(f,S.kn)<.5)return NaN;return(fl-wy(f,S.kn))*k-.025*H}}
+function spagat(front){return function(f,k,H){var fl=floorY(f);if(fl!==fl||Math.min(vis(f,23),vis(f,24),vis(f,0))<.4)return NaN;
+  var hx=(f.w[23*3]+f.w[24*3])/2,nose=f.w[0]-hx,lf=f.w[27*3]-hx,rf=f.w[28*3]-hx;
+  var sg=nose<0?-1:1,leftFront=lf*sg>rf*sg;
+  if((front==='L')!==leftFront)return NaN;
+  return(fl-(wy(f,23)+wy(f,24))/2)*k-.05*H}}
+function headFloor(f,k,H){var fl=floorY(f);if(fl!==fl)return NaN;var lo=-9;for(var j=0;j<=10;j++)if(vis(f,j)>.3)lo=Math.max(lo,wy(f,j));
+  if(lo<-5)return NaN;return(fl-lo)*k-.02*H}
 var MEAS={
+ rueckenkratz:{cam:'von hinten',meas:'Abstand der Mittelfinger in cm, Maßstab aus deiner Größe. Zählt: kleinster Abstand. Beide Seiten in einem Video oder zwei.',rows:[
+  cmRow('r','Rechts oben','r',fingers('R'),['Hände müssen von hinten gut sichtbar sein. Überlappen misst die App als 0. Dann Minus-Wert von Hand eintragen.']),
+  cmRow('l','Links oben','l',fingers('L'))]},
+ schneider:{cam:'von vorn',meas:'Höhe der Knie über dem Boden in cm, Maßstab aus deiner Größe. Zählt: tiefster Punkt.',rows:[
+  cmRow('l','Knie links','l',kneeFloor(SIDE.L)),cmRow('r','Knie rechts','r',kneeFloor(SIDE.R))]},
+ graetsche:{cam:'Seite',meas:'Abstand Stirn zum Boden in cm, Maßstab aus deiner Größe. Zählt: tiefster Punkt.',rows:[cmRow('cm','Stirn–Boden','cm',headFloor)]},
+ laengs:{cam:'Seite',meas:'Abstand Becken zum Boden in cm, Maßstab aus deiner Größe. Die App erkennt das vordere Bein. Zählt: tiefster Punkt.',rows:[
+  cmRow('l','Links vorn','l',spagat('L')),cmRow('r','Rechts vorn','r',spagat('R'))]},
  leahy:{cam:'Seite',meas:'Winkel Arm zu Oberkörper. Zählt: bester Winkel.',rows:armRows([['l'],['r']])},
  lat:{cam:'Seite',meas:'Winkel Arm zu Oberkörper. Zählt: bester Winkel. Nimm je ein Video pro Position (A Wand, B rund).',rows:armRows([['a','b'],['a','b']])},
  aussenrot:{cam:'von vorn',meas:'Neigung des Unterarms zur Senkrechten. Zählt: bester Winkel.',rows:['L','R'].map(function(s){return{id:s.toLowerCase(),lab:s==='L'?'Links':'Rechts',side:s,agg:'max',f:[s.toLowerCase()],
@@ -265,11 +306,11 @@ var MEAS={
 };
 function medianSm(a){return a.map(function(_,i){var w=[];for(var j=i-2;j<=i+2;j++)if(a[j]===a[j]&&a[j]!==undefined)w.push(a[j]);
   if(w.length<3)return NaN;w.sort(function(x,y){return x-y});return w[w.length>>1]})}
-function calcRows(F,k){
+function calcRows(F,k,ctx){ctx=ctx||{H:175,Hdef:true};
   var cfg=MEAS[k];if(!cfg)return[];
   return cfg.rows.map(function(row){
     var out={id:row.id,lab:row.lab,unit:row.unit===undefined?'°':row.unit,f:row.f||[],opts:row.opts,extra:row.extra,side:row.side,val:NaN,t:0,hints:[],sub:''};
-    if(row.custom){var c=row.custom(F);out.val=c.val;out.t=c.t||0;out.hints=c.hints||[];out.sub=c.sub||'';out.extraVal=c.extraVal;out.unit=(typeof c.val==='string')?'':out.unit;return out}
+    if(row.custom){var c=row.custom(F,ctx);out.val=c.val;out.t=c.t||0;out.hints=c.hints||[];out.sub=c.sub||'';out.extraVal=c.extraVal;out.unit=(typeof c.val==='string')?'':out.unit;return out}
     var sides=row.side==='avg'?['L','R']:[row.side],ser=sides.map(function(s){return medianSm(F.map(function(f){return f.lm?row.fn(f,SIDE[s]):NaN}))});
     var comb=F.map(function(_,i){var v=ser.map(function(x){return x[i]}).filter(function(x){return x===x});return v.length?v.reduce(function(a,b){return a+b})/v.length:NaN});
     var bi=-1,bv=NaN;comb.forEach(function(v,i){if(v===v&&(bi<0||(row.agg==='min'?v<bv:v>bv))){bi=i;bv=v}});
@@ -330,8 +371,14 @@ async function scanView(m,t,mid,done){
       catch(e){shell('<div class="stop"><b>Auswertung nicht möglich.</b> '+esc(e&&e.message||e)+'<br>Trage den Wert von Hand ein.</div>');return}}
     show()}
   function show(){
-    var S=rec.pose,F=S.frames,det=F.filter(function(f){return f.lm}).length,rows=calcRows(F,t.k);
+    var S=rec.pose,F=S.frames,det=F.filter(function(f){return f.lm}).length,rows=calcRows(F,t.k,ctx);
     var prev=(m.pose&&m.pose[t.k]&&m.pose[t.k].mid===mid)?m.pose[t.k].rows:{};
+    /* Automatisch eintragen: jeder erkannte Wert geht sofort ins Feld. Korrektur bleibt möglich. */
+    var nAuto=0;
+    rows.forEach(function(r){if(prev[r.id]||!r.f.length||!(r.val===r.val&&r.val!==''))return;
+      var fk=r.f.filter(function(x){var v=m.w[t.k+'.'+x];return v===undefined||String(v).trim()===''})[0]||r.f[0];
+      store(r,String(r.val),fk);nAuto++});
+    if(nAuto){put('messungen',m);prev=m.pose[t.k].rows;toast(nAuto===1?'Wert automatisch eingetragen':nAuto+' Werte automatisch eingetragen')}
     var h='<div id="pl"></div><div class="row"><button id="pp" style="min-width:110px">▶ Abspielen</button><input type="range" id="ps" min="0" max="1000" value="0" style="flex:1;min-height:44px"></div>';
     if(det<F.length*.6)h+='<div class="stop"><b>Körper oft nicht erkannt</b> ('+det+' von '+F.length+' Bildern). Ganzer Körper im Bild, gutes Licht, Kamera ruhig.</div>';
     rows.forEach(function(r,i){var pv=prev[r.id],shown=pv&&pv.val!==undefined?pv.val:(r.val===r.val?r.val:'');
@@ -341,8 +388,9 @@ async function scanView(m,t,mid,done){
       (r.val===r.val?'':'<p class="muted small">Nicht sichtbar genug. Neues Video mit ganzem Körper aufnehmen.</p>')+
       r.hints.map(function(x){return'<div class="hint">'+esc(x)+'</div>'}).join('');
       if(r.f.length){var ctl=r.opts?'<select id="cv'+i+'">'+['']. concat(r.opts).map(function(o){return'<option'+(String(o)===String(shown)?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>':'<input id="cv'+i+'" inputmode="decimal" value="'+esc(shown)+'" autocomplete="off">';
-        var fl=r.f.map(function(fk){var fd=t.fields.filter(function(x){return x.k===fk})[0];return'<option value="'+fk+'">'+esc(fd?fd.l:fk)+'</option>'}).join('');
-        h+='<div class="fields"><label>Wert (korrigierbar)'+ctl+'</label><label>Ins Feld'+(r.f.length>1?'<select id="cf'+i+'">'+fl+'</select>':'<input value="'+esc((t.fields.filter(function(x){return x.k===r.f[0]})[0]||{}).l||'')+'" disabled>')+'</label></div><button class="primary full" data-ok="'+i+'">Übernehmen</button>'}
+        var fl=r.f.map(function(fk){var fd=t.fields.filter(function(x){return x.k===fk})[0];return'<option value="'+fk+'"'+(pv&&pv.field===fk?' selected':'')+'>'+esc(fd?fd.l:fk)+'</option>'}).join('');
+        h+=(pv?'<p class="ok small">✓ Eingetragen'+(pv.field&&r.f.length>1?' in „'+esc((t.fields.filter(function(x){return x.k===pv.field})[0]||{}).l||pv.field)+'“':'')+'</p>':'')+
+        '<div class="fields"><label>Wert (korrigierbar)'+ctl+'</label><label>Ins Feld'+(r.f.length>1?'<select id="cf'+i+'">'+fl+'</select>':'<input value="'+esc((t.fields.filter(function(x){return x.k===r.f[0]})[0]||{}).l||'')+'" disabled>')+'</label></div><button class="full" data-ok="'+i+'">Korrektur speichern</button>'}
       h+='</div>'});
     h+='<p class="muted small">'+HINT+'</p><button class="link" id="redo" style="align-self:flex-start">Neu auswerten</button>';
     shell(h);
@@ -355,10 +403,13 @@ async function scanView(m,t,mid,done){
     ov.querySelectorAll('[data-seek]').forEach(function(b){b.onclick=function(){v.pause();pp.textContent='▶ Abspielen';v.currentTime=rows[+b.dataset.seek].t/S.fps+.001}});
     ov.querySelectorAll('[data-ok]').forEach(function(b){b.onclick=async function(){
       var i=+b.dataset.ok,r=rows[i],val=$('#cv'+i,ov).value,fk=($('#cf'+i,ov)||{value:r.f[0]}).value;
-      m.w[t.k+'.'+fk]=val;if(r.extra&&r.extraVal)m.w[t.k+'.'+r.extra]=r.extraVal;
-      m.pose=m.pose||{};var pe=m.pose[t.k]&&m.pose[t.k].mid===mid?m.pose[t.k]:{mid:mid,rows:{}};
-      pe.rows[r.id]={lab:r.lab,unit:r.unit,val:val,auto:r.val,field:fk};m.pose[t.k]=pe;await put('messungen',m);toast('Übernommen: '+val+(r.unit||''))}});
+      store(r,val,fk);await put('messungen',m);toast('Gespeichert: '+val+(r.unit||''))}});
     $('#redo',ov).onclick=function(){run1(true)}}
+  function store(r,val,fk){
+    m.w[t.k+'.'+fk]=val;if(r.extra&&r.extraVal)m.w[t.k+'.'+r.extra]=r.extraVal;
+    m.pose=m.pose||{};var pe=m.pose[t.k]&&m.pose[t.k].mid===mid?m.pose[t.k]:{mid:mid,rows:{}};
+    pe.rows[r.id]={lab:r.lab,unit:r.unit,val:val,auto:r.val,field:fk};m.pose[t.k]=pe}
+  var per=S.people.filter(function(x){return x.id===m.personId})[0]||{},ctx={H:+per.cm||175,Hdef:!(+per.cm)};
   run1(false)}
 
 /* ---------- Ansichten ---------- */
@@ -368,10 +419,12 @@ async function home(){
   var p=S.people.find(function(x){return x.id===S.personId});
   var h='<div class="stack"><div><span class="eyebrow">Bewegung</span><h1>Wo stehst du heute?</h1><p class="muted" style="margin-top:8px">Messen, festhalten, später vergleichen. Alle Daten bleiben auf diesem Gerät.</p></div>';
   if(!S.people.length){
-    h+='<div class="card stack"><h3>Wer wird gemessen?</h3><label>Name<input id="newname" placeholder="z. B. Anna" autocomplete="off"></label><button class="primary full" id="addp">Person anlegen</button></div>';
+    h+='<div class="card stack"><h3>Wer wird gemessen?</h3><div class="fields"><label>Name<input id="newname" placeholder="z. B. Anna" autocomplete="off"></label><label>Größe (cm)<input id="newcm" inputmode="numeric" placeholder="z. B. 178" autocomplete="off"></label></div><p class="muted small">Die Größe ist der Maßstab. Damit misst die App Abstände in cm aus dem Video.</p><button class="primary full" id="addp">Person anlegen</button></div>';
   }else{
     h+='<div class="card stack"><label>Person<select id="psel">'+S.people.map(function(x){return'<option value="'+x.id+'"'+(x.id===S.personId?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></label>'+
-    '<div class="row"><input id="newname" placeholder="Neue Person" style="flex:1;min-width:0" autocomplete="off"><button id="addp">Anlegen</button></div></div>';
+    '<label>Größe von '+esc(p.name)+' (cm)<input id="pcm" inputmode="numeric" value="'+esc(p.cm||'')+'" placeholder="für Messung in cm" autocomplete="off"></label>'+
+    (p.cm?'':'<div class="hint">Trag die Größe ein. Ohne Größe rechnet die App mit 175 cm.</div>')+
+    '<div class="row"><input id="newname" placeholder="Neue Person" style="flex:1;min-width:0" autocomplete="off"><input id="newcm" inputmode="numeric" placeholder="cm" style="width:5.5em" autocomplete="off"><button id="addp">Anlegen</button></div></div>';
     var ms=myMess(),drafts=S.messungen.filter(function(m){return m.personId===S.personId&&!m.fertig});
     h+='<button class="primary full" id="neu">Neue Messung für '+esc(p.name)+'</button>';
     if(drafts.length)h+='<button class="full" id="weiter" data-id="'+drafts[0].id+'">Entwurf vom '+dDE(drafts[0].datum)+' fortsetzen</button>';
@@ -385,8 +438,10 @@ async function home(){
   h+='<div class="card"><p class="muted small"><b>Hinweis.</b> Alle Daten bleiben auf diesem Gerät. Nichts wird hochgeladen. Die Werte sind Richtwerte, keine medizinische Messung. Abweichung ±5–10° je nach Kamerawinkel und Kleidung.</p></div><div class="card stack"><h3>Backup</h3><p class="muted small">Exportiere regelmäßig. Dann geht nichts verloren, wenn der Browser aufräumt.</p><div class="row"><button id="exp" style="flex:1">Exportieren</button><button id="imp" style="flex:1">Importieren</button></div><input type="file" id="impf" accept="application/json,.json" hidden></div></div>';
   app.innerHTML=h;
   var sel=$('#psel');if(sel)sel.onchange=function(){S.personId=sel.value;lsSet('ist-person',S.personId);home()};
+  function cmOk(v){v=parseInt(String(v).replace(',','.'),10);return v>=90&&v<=230?v:null}
+  var pcm=$('#pcm');if(pcm)pcm.onchange=async function(){var v=cmOk(pcm.value);if(!v){toast('Größe zwischen 90 und 230 cm');return}p.cm=v;await put('people',p);toast('Größe gespeichert: '+v+' cm');home()};
   $('#addp').onclick=async function(){var n=$('#newname').value.trim();if(!n)return $('#newname').focus();
-    var o={id:uid(),name:n,created:Date.now()};await put('people',o);S.personId=o.id;lsSet('ist-person',o.id);home()};
+    var o={id:uid(),name:n,created:Date.now(),cm:cmOk($('#newcm').value)};await put('people',o);S.personId=o.id;lsSet('ist-person',o.id);home()};
   var neu=$('#neu');if(neu)neu.onclick=async function(){var m={id:uid(),personId:S.personId,datum:today(),created:Date.now(),fertig:false,w:{},media:{}};await put('messungen',m);run(m.id,0)};
   var wt=$('#weiter');if(wt)wt.onclick=function(){run(wt.dataset.id,0)};
   document.querySelectorAll('[data-open]').forEach(function(e){e.onclick=function(){detail(e.dataset.open)}});
@@ -403,6 +458,7 @@ async function run(mid,idx){
   var h='<div class="stack"><div class="row" style="justify-content:space-between"><button class="link" id="back">‹ Übersicht</button><span class="muted small">'+(idx+1)+' / '+TESTS.length+'</span></div>'+
   '<div class="bar"><i style="width:'+((idx+1)/TESTS.length*100)+'%"></i></div>'+
   '<div><span class="eyebrow">'+(t.intro?'Zuerst':'Test '+idx)+'</span><h2>'+esc(t.name)+'</h2><p class="muted" style="margin-top:6px">'+esc(t.what)+'</p></div>'+
+  (window.Figur&&Figur.has(t.k)?'<div class="card stack"><span class="eyebrow">So geht’s · mit dem Finger drehen</span><div class="fig" id="fig"></div><p class="figcap" id="figcap"></p><div class="views"><button id="vv">Vorn</button><button id="vs">Seite</button><button id="vh">Hinten</button><button id="vp">❚❚</button></div></div>':'')+
   '<div class="stop"><b>Stopp-Regel.</b> Schmerz über 3 von 10, Stechen, Kribbeln oder „elektrisches“ Gefühl: Test sofort abbrechen. Wert notieren. Bei Bedarf Physio oder Arzt.</div>'+
   '<div class="card stack"><ol class="steps">'+t.steps.map(function(s){return'<li>'+esc(s)+'</li>'}).join('')+'</ol>'+
   (t.extra?'<p class="small"><b>Achtung:</b> '+esc(t.extra)+'</p>':'')+
@@ -411,11 +467,14 @@ async function run(mid,idx){
     var id='f_'+f.k,v=m.w[fieldKey(t,f)]||'',w=f.wide?' class="wide"':'';
     if(f.t==='sel')return'<label'+w+'>'+esc(f.l)+'<select id="'+id+'">'+f.o.map(function(o){return'<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select></label>';
     return'<label'+w+'>'+esc(f.l)+'<input id="'+id+'" '+(f.t==='num'?'inputmode="decimal" ':'')+'value="'+esc(v)+'" autocomplete="off"></label>'}).join('')+'</div></div>'+
-  (t.intro?'':'<div class="card stack"><h3>Video <span class="chip goal" id="vreq">Pflicht</span></h3><p class="muted small">Stelle das Handy '+esc(t.cam||'seitlich')+' auf. Tippe „Aufnehmen“, geh in Position. Nach dem Countdown läuft die Aufnahme. '+(MEAS[t.k]?'Danach misst die App den Winkel aus dem Video. Du kannst den Wert korrigieren.':(t.k==='brust'?'Dieser Test braucht eine Sicht von oben. Die App misst ihn nicht automatisch. Trage den Wert von Hand ein.':'Dieser Test wird von Hand gemessen (cm oder Stufe). Das Video bleibt Beleg. Trage den Wert ein.'))+'</p><div class="media" id="media"></div>'+
+  (t.intro?'':'<div class="card stack"><h3>Video <span class="chip goal" id="vreq">Pflicht</span></h3><p class="muted small">Stelle das Handy '+esc(t.cam||'seitlich')+' auf. Tippe „Aufnehmen“, geh in Position. Nach dem Countdown läuft die Aufnahme. '+(MEAS[t.k]?'Danach misst die App den Wert aus dem Video und trägt ihn selbst ein. Du kannst ihn korrigieren.':(t.k==='brust'?'Dieser Test braucht eine Sicht von oben. Die App misst ihn nicht automatisch. Trage den Wert von Hand ein.':'Dieser Test wird von Hand gemessen (cm oder Stufe). Das Video bleibt Beleg. Trage den Wert ein.'))+'</p><div class="media" id="media"></div>'+
   '<button class="primary" id="cam">Video aufnehmen</button><input type="file" id="camf" accept="video/*" capture="environment" hidden>'+
   '<button class="link" id="gal">Video aus Galerie wählen</button><input type="file" id="galf" accept="video/*" hidden></div>')+'</div>'+
   '<div class="nav"><div>'+(idx>0?'<button id="prev">Zurück</button>':'')+(idx<TESTS.length-1?'<button class="primary" id="next">Weiter</button>':'<button class="primary" id="fin">Messung speichern</button>')+'</div></div>';
   app.innerHTML=h;window.scrollTo(0,0);
+  var fig=$('#fig')&&Figur.mount($('#fig'),t.k,{caption:$('#figcap')});
+  if(fig){$('#vv').onclick=function(){fig.view(0)};$('#vs').onclick=function(){fig.view(90)};$('#vh').onclick=function(){fig.view(180)};
+    $('#vp').onclick=function(){this.textContent=fig.toggle()?'❚❚':'▶'}}
   async function save(){m.datum=m.datum||today();await put('messungen',m)}
   t.fields.forEach(function(f){var e=$('#f_'+f.k);var fn=function(){m.w[fieldKey(t,f)]=e.value;save()};e.addEventListener('input',fn);e.addEventListener('change',fn)});
   async function drawMedia(){
@@ -456,11 +515,14 @@ function recorder(t,onDone,fallback){
   ov.innerHTML='<div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;padding-top:env(safe-area-inset-top)">'+
    '<div class="ov" id="rbox" style="width:60%;aspect-ratio:3/4"><video id="rv" playsinline muted></video><canvas id="rcv"></canvas></div>'+
    '<div id="rs" style="position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;text-align:center;font:600 1rem var(--sys);color:#fff;background:rgba(0,0,0,.6);border-radius:10px;padding:8px 12px"></div>'+
+   (window.Figur&&Figur.has(t.k)?'<div class="pip" id="rpip"></div>':'')+
    '<div id="rc" style="position:absolute;top:30%;left:0;right:0;text-align:center;font:700 7rem var(--serif);color:#fff;text-shadow:0 2px 12px #000"></div></div>'+
    '<div style="padding:14px 18px max(14px,env(safe-area-inset-bottom));background:#111;display:flex;gap:10px;align-items:center">'+
-   '<select id="rf" style="width:auto;min-height:52px"><option value="environment">Rück</option><option value="user">Front</option></select><select id="rt" style="width:auto;min-height:52px"><option value="5">5 s</option><option value="10" selected>10 s</option><option value="15">15 s</option></select>'+
+   '<select id="rf" style="width:auto;min-height:52px"><option value="user">Front</option><option value="environment">Rück</option></select><select id="rt" style="width:auto;min-height:52px"><option value="5">5 s</option><option value="10" selected>10 s</option><option value="15">15 s</option></select>'+
    '<button class="primary" id="rgo" style="flex:1">Start</button><button id="rx">Abbrechen</button></div>';
   document.body.appendChild(ov);
+  if($('#rpip',ov))Figur.mount($('#rpip',ov),t.k);
+  var face0=lsGet('cam-face')||'user';$('#rf',ov).value=face0;
   var stream=null,rec=null,chunks=[],timer=null,state='idle',closed=false,raf=0,pl=null,lastT=-1,rs=$('#rs',ov);
   rs.textContent='Kamera startet …';
   function close(){closed=true;cancelAnimationFrame(raf);clearInterval(timer);if(rec&&rec.state==='recording'){rec.onstop=null;rec.stop()}if(stream)stream.getTracks().forEach(function(x){x.stop()});ov.remove()}
@@ -497,8 +559,8 @@ function recorder(t,onDone,fallback){
         rec.start();state='rec';go.disabled=false;go.textContent='Stopp';rs.textContent='Aufnahme läuft …';rs.style.background='rgba(181,71,27,.9)'},1000)}
    });
   }
-  startCam('environment').catch(function(){close();fallback()});
-  $('#rf',ov).onchange=function(){if(state!=='idle'){this.value=this.dataset.v||this.value;return}this.dataset.v=this.value;startCam(this.value).catch(function(){toast('Kamera nicht verfügbar')})};
+  startCam(face0).catch(function(){close();fallback()});
+  $('#rf',ov).onchange=function(){if(state!=='idle'){this.value=this.dataset.v||this.value;return}this.dataset.v=this.value;lsSet('cam-face',this.value);startCam(this.value).catch(function(){toast('Kamera nicht verfügbar')})};
 }
 
 async function detail(mid){

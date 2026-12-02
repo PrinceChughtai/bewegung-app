@@ -16,7 +16,8 @@ Einfache Web-App (PWA). Sie misst Beweglichkeit per Handy-Video. Ganzer Körper 
 3. Neue Messung, Test wählen, „Video aufnehmen“. Oder Video aus der Galerie wählen.
 
 ## Technik
-- Eine Datei `index.html`, kein Build.
+- `index.html` (App) und `figur.js` (3D-Vorführ-Figur), kein Build.
+- cm-Werte: Maßstab aus der Körpergröße (Arm- und Beinlängen). Kein LiDAR nötig.
 - `mp/`: MediaPipe Tasks Vision (Bundle, WASM) und Modell `pose_landmarker_full.task`.
 - `sw.js`: Service Worker, cached alles für Offline-Nutzung.
 
