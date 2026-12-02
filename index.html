@@ -184,6 +184,8 @@ function dDE(s){var p=(s||'').split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p
 function $(sel,root){return(root||document).querySelector(sel)}
 var app=$('#app');
 function toast(t){var e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},2200)}
+/* Video-Element ganz freigeben. iPhone hat nur wenige Video-Decoder; entfernte Videos mit src blockieren sie, neue bleiben schwarz. */
+function freeVid(v){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}}
 var urls=[];function url(b){var u=URL.createObjectURL(b);urls.push(u);return u}
 function freeUrls(){urls.forEach(function(u){URL.revokeObjectURL(u)});urls=[]}
 function fieldKey(t,f){return t.k+'.'+f.k}
@@ -371,7 +373,7 @@ async function analyze(blob,prog,stage){
     if(prog&&i%3===0){prog((i+1)/n);await new Promise(function(r){setTimeout(r,0)})}}
   var w=v.videoWidth,h=v.videoHeight;if(prog)prog(1);
   return{v:1,fps:FPS,w:w,h:h,dur:dur,frames:frames}}
-  finally{URL.revokeObjectURL(u);v.remove()}}
+  finally{freeVid(v);URL.revokeObjectURL(u);v.remove()}}
 
 function drawPose(cv,vd,series,rows,idx){
   var w=series.w||vd.videoWidth||640,h=series.h||vd.videoHeight||480;if(cv.width!==w){cv.width=w;cv.height=h}
@@ -403,8 +405,8 @@ var HINT='Richtwert, keine medizinische Messung. Abweichung ±5–10° je nach K
 async function scanView(m,t,mid,done){
   var cfg=MEAS[t.k],rec=await get('medien',mid);if(!cfg||!rec)return done();
   var ov=document.createElement('div');ov.className='scan';document.body.appendChild(ov);
-  function close(){ov.remove();done()}
-  function shell(inner){ov.innerHTML='<div class="scanin stack"><div class="row" style="justify-content:space-between"><button class="link" id="sx">‹ Zurück</button><span class="eyebrow">Auswertung</span></div><div><h2>'+esc(t.name)+'</h2><p class="muted small" style="margin-top:4px">Kamera: '+esc(cfg.cam)+'. '+esc(cfg.meas)+'</p></div>'+inner+'</div>';$('#sx',ov).onclick=close}
+  function close(){ov.querySelectorAll('video').forEach(freeVid);ov.remove();done()}
+  function shell(inner){ov.querySelectorAll('video').forEach(freeVid);ov.innerHTML='<div class="scanin stack"><div class="row" style="justify-content:space-between"><button class="link" id="sx">‹ Zurück</button><span class="eyebrow">Auswertung</span></div><div><h2>'+esc(t.name)+'</h2><p class="muted small" style="margin-top:4px">Kamera: '+esc(cfg.cam)+'. '+esc(cfg.meas)+'</p></div>'+inner+'</div>';$('#sx',ov).onclick=close}
   async function run1(force){
     if(!rec.pose||force){
       shell('<div class="card stack"><b id="pt">Modell lädt …</b><div class="bar"><i id="pb" style="width:0%"></i></div><p class="muted small">Die Auswertung läuft auf dem Gerät. Das Video verlässt es nicht.</p></div>');
