@@ -33,7 +33,7 @@ function fk(p){
     var kn=add(hp,mv(H,[0,-SEG.th,0])),Hk=M(H,RX(g('kf'+S)));
     var an=add(kn,mv(Hk,[0,-SEG.sk,0]));
     var to=add(an,mv(M(Hk,RX(-90+g('af'+S))),[0,-SEG.ft,0]));
-    J['sh'+S]=sh;J['el'+S]=el;J['wr'+S]=wr;J['ha'+S]=hd;J['hp'+S]=hp;J['kn'+S]=kn;J['an'+S]=an;J['to'+S]=to;F[S]={A:A,Af:Af,H:H,Hk:Hk,Ft:M(Hk,RX(g('af'+S)))}});
+    J['sh'+S]=sh;J['el'+S]=el;J['wr'+S]=wr;J['ha'+S]=hd;J['hp'+S]=hp;J['kn'+S]=kn;J['an'+S]=an;J['to'+S]=to;F[S]={A:A,Af:Af,H:H,Hk:Hk,Ft:M(Hk,RX(g('af'+S))),ik:g('ik'+S)}});
   Object.defineProperty(J,'F',{value:F});return J}
 /* Gelenkpunkte: Muskelmodell, wenn geladen, sonst Strichfigur */
 function joints(p){var J=fk(p);return window.Muskel&&Muskel.state()==='ready'?Muskel.pose(J.F):ground(J)}
@@ -53,17 +53,17 @@ var LIEGEN={pitch:-90,saL:8,saR:8,afL:-25,afR:-25};
 var DEMO={
  rueckenkratz:{view:200,hl:['armL','armR'],keys:[
   {p:STAND,c:'Aufrecht stehen.'},
-  {p:ext(STAND,{sfR:175,saR:12,efR:150,sfL:-55,saL:15,srL:90,efL:120}),c:'Rechte Hand oben, linke Hand unten. Finger zueinander schieben.'},
+  {p:ext(STAND,{ikR:1,ikL:-1,sfR:175,saR:12,efR:150,sfL:-55,saL:15,srL:90,efL:120}),c:'Rechte Hand oben, linke Hand unten. Finger zueinander schieben.'},
   {p:STAND,c:'Seiten tauschen.'},
-  {p:ext(STAND,{sfL:175,saL:12,efL:150,sfR:-55,saR:15,srR:90,efR:120}),c:'Linke Hand oben. Abstand messen.'}]},
+  {p:ext(STAND,{ikL:1,ikR:-1,sfL:175,saL:12,efL:150,sfR:-55,saR:15,srR:90,efR:120}),c:'Linke Hand oben. Abstand messen.'}]},
  leahy:{view:90,hl:['armL'],stick:'hand',bench:1,keys:[
   {p:ext(BANK,{efL:0,srL:-30}),c:'Aufrecht sitzen. Stab waagerecht, Handfläche oben.'},
   {p:ext(BANK,{sfL:175,efL:0,srL:-30}),c:'Arm gestreckt langsam nach oben. Stab bleibt waagerecht.'}]},
  lat:{view:90,hl:['armL','armR'],stick:'both',wall:1,keys:[
   {p:ext(STAND,{sfL:20,sfR:20,saL:0,saR:0,efL:0,efR:0}),c:'A: Rücken an der Wand. Stab schulterbreit.'},
   {p:ext(STAND,{sfL:170,sfR:170,saL:0,saR:0,efL:0,efR:0}),c:'Arme hoch, bis der untere Rücken die Wand verlässt.'},
-  {p:{tf:75,nf:30,hfL:40,hfR:40,kfL:150,kfR:150,afL:60,afR:60,sfL:30,sfR:30,efL:0,efR:0},c:'B: Knien, Rücken rund, Stirn Richtung Knie.',nowall:1},
-  {p:{tf:75,nf:30,hfL:40,hfR:40,kfL:150,kfR:150,afL:60,afR:60,sfL:150,sfR:150,efL:0,efR:0},c:'Arme nach vorn hoch, bis der Kopf abhebt.',nowall:1}]},
+  {p:{tf:48,nf:38,hfL:118,hfR:118,kfL:84,kfR:84,haL:6,haR:6,sfL:55,sfR:55,saL:0,saR:0,efL:0,efR:0},c:'B: Auf den Boden setzen. Knie anziehen, Rücken rund, Stirn auf die Knie.',nowall:1},
+  {p:{tf:48,nf:38,hfL:118,hfR:118,kfL:84,kfR:84,haL:6,haR:6,sfL:155,sfR:155,saL:0,saR:0,efL:0,efR:0},c:'Stab nach vorn oben heben. Grenze: Stirn löst sich von den Knien.',nowall:1}]},
  brust:{view:180,vp:55,hl:['armL','armR'],bench:1,keys:[
   {p:ext(BANK,{saL:90,saR:90,efL:0,efR:0,srL:-90,srR:-90}),c:'Sitzen. Arme seitlich auf Kopfhöhe, Daumen nach hinten.'},
   {p:ext(BANK,{saL:90,saR:90,shL:45,shR:45,efL:0,efR:0,srL:-90,srR:-90}),c:'Helfer führt die Arme nach hinten. Ziel: 45° hinter der Körperlinie.'}]},

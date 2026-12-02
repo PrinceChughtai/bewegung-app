@@ -47,9 +47,43 @@ function build(g,bin,imgs){
     if(/^(spine|pelvis)/.test(n))return'trunk';return''});
   var lower=joints.map(function(ni){return/^(pelvis|spine|thigh|calf)/.test(nodes[ni].name)?1:0});
   parts.forEach(function(P){P.grp=[];for(var k=0;k<P.n;k++){var g2={},low=0;for(var i=0;i<4;i++){var j=P.j[k*4+i],w=P.w[k*4+i];if(group[j])g2[group[j]]=(g2[group[j]]||0)+w;low+=lower[j]*w}
-    P.grp.push(g2);var y=P.pos[k*3+1];P.extra[k*2+1]=P.mat==='MI_Superhero_Male'&&low>.5&&y<pelY+.1&&y>knY+.03?1:0}});
+    P.grp.push(g2);var y=P.pos[k*3+1];P.extra[k*2+1]=P.mat==='MI_Superhero_Male'&&low>.5&&y<pelY+.17&&y>knY+.03?1:0}});
   M={parts:parts,joints:joints,order:order,parent:parent,world:W,names:names,nodes:nodes,scale:scale,imgs:imgs};
 }
+
+/* ---------- Hand-Zielpunkte (IK) für Griffe hinter dem Rücken ---------- */
+/* Maße in Metern ab Halsansatz, Rumpf-Achsen. x nach außen, y hoch, z nach vorn. */
+var GRIP={
+  '1':{wrist:[.025,-.035,-.158],elbow:[.4,.9,.15],hand:[-.12,-1,.03],palm:[0,0,1]},     /* von oben: Handfläche am Rücken */
+  '-1':{wrist:[.015,-.385,-.118],elbow:[.8,-.5,-.2],hand:[-.1,1,-.2],palm:[0,0,-1]}};   /* von unten: Handrücken am Rücken */
+function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
+function mul(a,k){return[a[0]*k,a[1]*k,a[2]*k]}
+function perp(a,d){return norm(sub(a,mul(d,dot(a,d))))}
+/* Drehung, die (Richtung a, Seite sa) auf (Richtung b, Seite sb) legt */
+function align(a,sa,b,sb){function fr(d,s){d=norm(d);s=perp(s,d);var t=[d[1]*s[2]-d[2]*s[1],d[2]*s[0]-d[0]*s[2],d[0]*s[1]-d[1]*s[0]];return[d[0],s[0],t[0],d[1],s[1],t[1],d[2],s[2],t[2]]}
+  var A=fr(a,sa),B=fr(b,sb);return mx(B,[A[0],A[3],A[6],A[1],A[4],A[7],A[2],A[5],A[8]])}
+function quat(m){var t=m[0]+m[4]+m[8],s,q;
+  if(t>0){s=Math.sqrt(t+1)*2;q=[(m[7]-m[5])/s,(m[2]-m[6])/s,(m[3]-m[1])/s,s/4]}
+  else if(m[0]>m[4]&&m[0]>m[8]){s=Math.sqrt(1+m[0]-m[4]-m[8])*2;q=[s/4,(m[1]+m[3])/s,(m[2]+m[6])/s,(m[7]-m[5])/s]}
+  else if(m[4]>m[8]){s=Math.sqrt(1+m[4]-m[0]-m[8])*2;q=[(m[1]+m[3])/s,s/4,(m[5]+m[7])/s,(m[2]-m[6])/s]}
+  else{s=Math.sqrt(1+m[8]-m[0]-m[4])*2;q=[(m[2]+m[6])/s,(m[5]+m[7])/s,s/4,(m[3]-m[1])/s]}
+  return q}
+function slerp(a,b,t){var p=quat(a),q=quat(b),c=p[0]*q[0]+p[1]*q[1]+p[2]*q[2]+p[3]*q[3];if(c<0){q=q.map(function(v){return-v})}
+  var r=p.map(function(v,i){return v+(q[i]-v)*t}),l=Math.hypot(r[0],r[1],r[2],r[3]);return qm(r.map(function(v){return v/l}))}
+function reach(Dm,pos,F,S,bp){
+  var v=F[S].ik,w=Math.min(1,Math.abs(v));if(w<.001)return;
+  var G=GRIP[v>0?'1':'-1'],l='_'+S.toLowerCase(),s=S==='L'?1:-1;
+  function loc(a){return mv(F.Tr,[a[0]*s,a[1],a[2]])}
+  var sh=pos['upperarm'+l],tg=add(pos.neck_01,loc(G.wrist)),a=bp('upperarm'+l),b=bp('lowerarm'+l),c=bp('hand'+l),
+      L1=Math.hypot.apply(null,sub(b,a)),L2=Math.hypot.apply(null,sub(c,b));
+  var to=sub(tg,sh),len=Math.min(Math.hypot.apply(null,to),(L1+L2)*.999),n=norm(to),x=(L1*L1-L2*L2+len*len)/(2*len),h=Math.sqrt(Math.max(0,L1*L1-x*x));
+  var el=add(sh,add(mul(n,x),mul(perp(loc(G.elbow),n),h))),u=norm(sub(el,sh)),f=norm(sub(add(sh,mul(n,len)),el));
+  var front=[0,0,1],inner=perp(mul(u,-1),f),hd=norm(loc(G.hand)),palm=perp(loc(G.palm),hd);
+  var Du=align(sub(b,a),front,u,perp(f,u));
+  /* Unterarm: Drehung zur Handfläche je zur Hälfte, damit das Handgelenk nicht verdreht */
+  var Dfa=align(sub(c,b),front,f,inner),Dh=align(sub(c,b),[0,-1,0],hd,palm),Dfh=align(sub(c,b),[0,-1,0],f,perp(palm,f));
+  var tw=slerp(Dfa,Dfh,.55);
+  [['upperarm',Du],['lowerarm',tw],['hand',Dh]].forEach(function(p){Dm[p[0]+l]=slerp(Dm[p[0]+l],p[1],w)})}
 
 /* Pose aus den Gelenk-Winkel-Matrizen von figur.js (F) → Hautpunkte + Gelenkpunkte J */
 function pose(F){
@@ -65,9 +99,12 @@ function pose(F){
     Dm['upperarm'+l]=mx(a.A,au);Dm['lowerarm'+l]=mx(a.Af,af);Dm['hand'+l]=mx(a.Af,af);
     var lt=between(sub(bp('calf'+l),bp('thigh'+l)),down),lc=between(sub(bp('foot'+l),bp('calf'+l)),down);
     Dm['thigh'+l]=mx(a.H,lt);Dm['calf'+l]=mx(a.Hk,lc);Dm['foot'+l]=mx(a.Ft,lc)});
-  M.order.forEach(function(i){var n=M.nodes[i].name,p=M.parent[i],pn=M.nodes[p].name;
+  function place(){M.order.forEach(function(i){var n=M.nodes[i].name,p=M.parent[i],pn=M.nodes[p].name;
     if(!Dm[n])Dm[n]=Dm[pn];
-    pos[n]=n==='pelvis'?[0,0,0]:add(pos[pn],mv(Dm[pn],sub(W[i].t,W[p].t)))});
+    pos[n]=n==='pelvis'?[0,0,0]:add(pos[pn],mv(Dm[pn],sub(W[i].t,W[p].t)))})}
+  place();
+  if(F.L.ik||F.R.ik){reach(Dm,pos,F,'L',bp);reach(Dm,pos,F,'R',bp);
+    Object.keys(Dm).forEach(function(n){if(/^(thumb|index|middle|ring|pinky)/.test(n))delete Dm[n]});place()}
   var mats=M.joints.map(function(i){var n=M.nodes[i].name,R=Dm[n];if(!R||!pos[n])return null;return{R:R,t:sub(pos[n],mv(R,W[i].t))}});
   var s=M.scale,min=1e9;
   M.parts.forEach(function(P){var p=P.pos,q=P.nor,o=P.out,on=P.on,J=P.j,w=P.w;
