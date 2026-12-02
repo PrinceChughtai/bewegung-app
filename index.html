@@ -341,13 +341,21 @@ async function analyze(blob,prog,stage){
   var u=URL.createObjectURL(blob);v.src=u;v.load();
   try{
   await wait(new Promise(function(res,rej){v.onloadedmetadata=res;v.onerror=function(){rej(new Error('Video-Format nicht lesbar. In der App aufnehmen oder als MP4 speichern.'))}}),20000,'Video lädt nicht. In der App neu aufnehmen.');
-  if(!isFinite(v.duration)){v.currentTime=1e7;await wait(new Promise(function(r){v.onseeked=r;v.ontimeupdate=r}),10000,'Videolänge unbekannt.');v.onseeked=null;v.ontimeupdate=null}
-  var dur=v.duration;if(!isFinite(dur)||dur<=0)throw new Error('Video ohne Länge');
+  /* Handy-Aufnahmen (MediaRecorder) haben oft keine Länge im Kopf. Dann: ans Ende springen, sonst Puffer-Ende, sonst bis zum Ende abtasten. */
+  var known=true;
+  if(!isFinite(v.duration)){v.currentTime=1e7;try{await wait(new Promise(function(r){v.ondurationchange=r;v.onseeked=r}),6000,'')}catch(e){}v.ondurationchange=null;v.onseeked=null;v.currentTime=0}
+  var dur=v.duration;
+  if(!isFinite(dur)||dur<=0){var se=v.seekable.length?v.seekable.end(v.seekable.length-1):0,bu=v.buffered.length?v.buffered.end(v.buffered.length-1):0;dur=isFinite(se)&&se>0?se:(isFinite(bu)&&bu>0?bu:0)}
+  if(!isFinite(dur)||dur<=0){dur=40;known=false}
   var n=Math.max(1,Math.min(Math.floor(dur*FPS),600)),frames=[];
   if(v.readyState<2){try{await v.play();v.pause()}catch(e){}if(v.readyState<2)await wait(new Promise(function(r){v.onloadeddata=r}),15000,'Videobild lädt nicht.')}
   stage('Körper wird erkannt …');
   for(var i=0;i<n;i++){
-    var t=i/FPS;v.currentTime=t;await wait(new Promise(function(r){v.onseeked=r}),8000,'Video springt nicht (Bild '+i+'). In der App neu aufnehmen.');
+    var t=i/FPS;v.currentTime=t;
+    try{await wait(new Promise(function(r){v.onseeked=r}),8000,'Video springt nicht (Bild '+i+'). In der App neu aufnehmen.')}
+    catch(e){if(i>FPS)break;throw e}
+    /* Ende erreicht: Video bleibt stehen oder springt nicht weiter */
+    if(i>0&&(v.ended||v.currentTime<t-.25)){if(!known)dur=frames[frames.length-1].t;break}
     frames.push(pack(pl.detectForVideo(v,tsNext()),t));
     if(prog&&i%3===0){prog((i+1)/n);await new Promise(function(r){setTimeout(r,0)})}}
   var w=v.videoWidth,h=v.videoHeight;if(prog)prog(1);
