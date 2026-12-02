@@ -186,6 +186,10 @@ var app=$('#app');
 function toast(t){var e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},2200)}
 /* Video-Element ganz freigeben. iPhone hat nur wenige Video-Decoder; entfernte Videos mit src blockieren sie, neue bleiben schwarz. */
 function freeVid(v){try{v.pause();v.removeAttribute('src');v.load()}catch(e){}}
+/* Video als echte Kopie im Speicher. iPhone/Safari: Ein Blob aus der Datenbank oder der Dateiauswahl zeigt oft nur auf eine Datei,
+   die später fehlt. Wird so ein Blob neu gespeichert, ist das Video danach „nicht lesbar“. Typ fehlt oft, ohne Typ spielt Safari nicht ab. */
+async function memBlob(b,name){var n=String(name||b.name||'').toLowerCase(),ty=b.type||(/\.mov$/.test(n)?'video/quicktime':/\.webm$/.test(n)?'video/webm':'video/mp4');
+  var buf=await b.arrayBuffer();if(!buf.byteLength)throw new Error('leer');return new Blob([buf],{type:ty})}
 var urls=[];function url(b){var u=URL.createObjectURL(b);urls.push(u);return u}
 function freeUrls(){urls.forEach(function(u){URL.revokeObjectURL(u)});urls=[]}
 function fieldKey(t,f){return t.k+'.'+f.k}
@@ -410,6 +414,7 @@ async function scanView(m,t,mid,done){
   async function run1(force){
     if(!rec.pose||force){
       shell('<div class="card stack"><b id="pt">Modell lädt …</b><div class="bar"><i id="pb" style="width:0%"></i></div><p class="muted small">Die Auswertung läuft auf dem Gerät. Das Video verlässt es nicht.</p></div>');
+      try{rec.blob=await memBlob(rec.blob,rec.name)}catch(e){shell('<div class="stop"><b>Gespeichertes Video ist beschädigt.</b> Bitte das Video einmal neu hochladen. Danach klappt „Neu auswerten“.</div>');return}
       try{rec.pose=await analyze(rec.blob,function(p){var b=$('#pb',ov);if(b){b.style.width=Math.round(p*100)+'%';$('#pt',ov).textContent='Körper wird erkannt … '+Math.round(p*100)+' %'}},function(s){var e=$('#pt',ov);if(e)e.textContent=s});await put('medien',rec);
         /* iPhone/Safari: Nach dem Speichern ist das alte Blob-Objekt oft nicht mehr abspielbar (schwarzes Video). Frisch aus der Datenbank lesen. */
         var fresh=await get('medien',mid);if(fresh&&fresh.blob)rec=fresh}
@@ -539,7 +544,8 @@ async function run(mid,idx){
   async function drawM(){await drawMedia();gate()}
   drawM();
   async function addBlob(file,name){
-    var id=uid();await put('medien',{id:id,messungId:m.id,test:t.k,blob:file,name:name||'video',created:Date.now()});
+    var id=uid(),b;try{b=await memBlob(file,name)}catch(e){toast('Video nicht lesbar. Bitte neu wählen.');return}
+    await put('medien',{id:id,messungId:m.id,test:t.k,blob:b,name:name||'video',created:Date.now()});
     (m.media[t.k]=m.media[t.k]||[]).push(id);await save();toast('Video gespeichert');if(MEAS[t.k])scanView(m,t,id,function(){run(mid,idx)});else drawM()}
   async function addFile(e){var file=e.target.files[0];if(!file)return;await addBlob(file,file.name);e.target.value=''}
   if(!t.intro){
