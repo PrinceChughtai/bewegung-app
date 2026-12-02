@@ -101,22 +101,22 @@ var TESTS=[
  fields:[{k:'r',l:'Rechts oben (cm)',t:'num'},{k:'l',l:'Links oben (cm)',t:'num'}]},
 {k:'leahy',name:'Leahy-Stab-Test',
  what:'Arm hoch mit Außenrotation. Gesamtwert für die Schulter nach oben.',
- steps:['Aufrecht auf eine Bank setzen. Stab in eine Hand, Handfläche nach oben.','Der Stab bleibt die ganze Zeit waagerecht zum Boden.','Arm gestreckt langsam nach oben heben.','Stab dreht sich oder Ellbogen beugt: Grenze erreicht.','Von der Seite filmen. Winkel zwischen Oberkörper und Arm messen.'],
+ steps:['Aufrecht auf eine Bank setzen. Stab in eine Hand, Handfläche nach oben.','Der Stab bleibt die ganze Zeit waagerecht zum Boden.','Arm gestreckt langsam nach oben heben.','Stab dreht sich oder Ellbogen beugt: Grenze erreicht.','Von der Seite filmen. Winkel zwischen Oberkörper und Arm messen.','Seite wechseln.'],
  goal:'Voll: 180°',cam:'Seite',
  fields:[{k:'l',l:'Links (°)',t:'num'},{k:'r',l:'Rechts (°)',t:'num'}]},
 {k:'lat',name:'Latissimus-Vergleich',
  what:'Gleiche Bewegung, 2 Rückenpositionen. Ist rund deutlich schlechter, bremst der Latissimus.',
- steps:['Stab schulterbreit, Handflächen nach oben.','Position A: Rücken an der Wand stehen, Arme hoch. Grenze: unterer Rücken löst sich von der Wand.','Position B: auf den Boden setzen, Knie anziehen, Füße am Boden. Rücken rund, Stirn auf die Knie. Stab nach vorn oben heben. Grenze: Stirn löst sich von den Knien.','Beide von der Seite filmen, Winkel vergleichen.'],
+ steps:['Stab schulterbreit, Handflächen nach oben.','Position A: Rücken an der Wand stehen, Arme hoch. Grenze: unterer Rücken löst sich von der Wand.','Position B: auf den Boden setzen, Knie anziehen, Füße am Boden. Rücken rund, Stirn auf die Knie. Stab nach vorn oben heben. Grenze: Stirn löst sich von den Knien.','Beide von der Seite filmen, je Position ein Video. Winkel vergleichen.'],
  goal:'180° auch mit rundem Rücken',cam:'Seite',
  fields:[{k:'a',l:'A Wand (°)',t:'num'},{k:'b',l:'B rund (°)',t:'num'}]},
 {k:'brust',name:'Brustmuskel-Test',
  what:'Isoliert den großen Brustmuskel.',
- steps:['Auf eine schmale Bank oder einen Hocker setzen.','Arme gestreckt seitlich auf Kopfhöhe, Daumen zeigen nach hinten.','Eine zweite Person führt beide Daumen langsam nach hinten bis zur Grenze.','Von oben schauen: Winkel des Oberarms hinter der Körperlinie.'],
+ steps:['Auf eine Kiste, eine schmale Bank oder einen Hocker setzen.','Arme gestreckt seitlich auf Kopfhöhe, Daumen zeigen nach hinten.','Eine zweite Person führt beide Daumen langsam nach hinten bis zur Grenze.','Von oben schauen: Winkel des Oberarms hinter der Körperlinie.'],
  goal:'Mind. 45° hinter der Körperlinie',cam:'von oben oder hinten',
  fields:[{k:'l',l:'Links (°)',t:'num'},{k:'r',l:'Rechts (°)',t:'num'}]},
 {k:'aussenrot',name:'Außenrotation',
  what:'Wichtig für jede Bewegung über Kopf.',
- steps:['Sitzen, Ellbogen auf das Knie stützen. Ellbogen und Schulter auf einer Linie.','Unterarm zeigt senkrecht nach oben.','Unterarm langsam nach hinten drehen. Ellbogen bleibt liegen.','Von vorn filmen. Winkel hinter der Senkrechten messen.'],
+ steps:['Auf den Boden setzen. Ein Knie aufstellen, das andere Bein liegt gekreuzt am Boden.','Ellbogen auf das aufgestellte Knie stützen. Ellbogen und Schulter auf einer Linie.','Unterarm zeigt senkrecht nach oben.','Unterarm langsam nach hinten drehen. Ellbogen bleibt liegen.','Von vorn filmen. Winkel hinter der Senkrechten messen.','Seite wechseln.'],
  goal:'Voll: 45° hinter senkrecht. Mind. 15° für Überkopf-Sport.',cam:'von vorn',
  fields:[{k:'l',l:'Links (°)',t:'num'},{k:'r',l:'Rechts (°)',t:'num'}]},
 {k:'zehen',name:'Zehen berühren',
@@ -126,7 +126,7 @@ var TESTS=[
  fields:[{k:'punkt',l:'Tiefster Punkt',t:'sel',o:['','Unter Knie','Schienbein','Fußrücken','Fingerspitzen am Boden','Handflächen am Boden'],wide:1}]},
 {k:'bein',name:'Bein heben: aktiv gegen passiv',
  what:'Große Lücke = Kraft trainieren. Kleine Lücke = mehr dehnen.',
- steps:['Rückenlage, beide Beine gestreckt.','Aktiv: ein Bein gestreckt so hoch wie möglich heben, ohne Hilfe. Winkel messen.','Passiv: eine zweite Person hebt das gleiche Bein weiter bis zur Grenze. Knie bleibt gestreckt.','Seiten tauschen.'],
+ steps:['Aktiv: mit dem Rücken an die Wand stellen.','Ein Bein gestreckt nach vorn so hoch wie möglich heben, ohne Hilfe. Winkel Bein zu Oberkörper messen. Seite wechseln.','Passiv: frei stehen, Füße zusammen. Mit gestreckten Knien nach vorn beugen. Winkel Bein zu Oberkörper messen.','Lücke = passiv minus aktiv.'],
  goal:'Lücke = passiv minus aktiv',cam:'Seite',
  fields:[{k:'la',l:'Links aktiv (°)',t:'num'},{k:'lp',l:'Links passiv (°)',t:'num'},{k:'ra',l:'Rechts aktiv (°)',t:'num'},{k:'rp',l:'Rechts passiv (°)',t:'num'}]},
 {k:'schneider',name:'Schneidersitz an der Wand',
@@ -236,8 +236,14 @@ var H_KNEE={test:function(f,S){return ang3(f,S.hip,S.kn,S.an)<165},text:'Knie be
 var ZEHEN_OPT=['Unter Knie','Schienbein','Fußrücken','Fingerspitzen am Boden','Handflächen am Boden'];
 function armRows(unitFields){return['L','R'].map(function(s,i){return{id:s.toLowerCase(),lab:s==='L'?'Links':'Rechts',side:s,agg:'max',f:unitFields[i],
   fn:function(f,S){return ang3(f,S.hip,S.sh,S.wr)},pts:function(S){return[S.hip,S.sh,S.wr]},at:function(S){return S.sh},hints:[H_ELB,H_LEAN]}})}
-function legRows(){return[{id:'l',lab:'Links',side:'L',agg:'max',f:['la','lp'],fn:function(f,S){var a=ang3(f,S.sh,S.hip,S.an);return a!==a?NaN:180-a},pts:function(S){return[S.sh,S.hip,S.an]},at:function(S){return S.hip},hints:[H_KNEE]},
-  {id:'r',lab:'Rechts',side:'R',agg:'max',f:['ra','rp'],fn:function(f,S){var a=ang3(f,S.sh,S.hip,S.an);return a!==a?NaN:180-a},pts:function(S){return[S.sh,S.hip,S.an]},at:function(S){return S.hip},hints:[H_KNEE]}]}
+/* Lat-Test: Stehen an der Wand (A) oder Sitzen mit Knien vor der Brust (B). Hüfte hoch über dem Knöchel = Stehen. */
+function latPos(F){var r=[];F.forEach(function(f){if(!f.lm)return;['L','R'].forEach(function(s){var S=SIDE[s];if(Math.min(vis(f,S.hip),vis(f,S.an),vis(f,S.kn))<.4)return;
+  var sh=dist3(f,S.kn,S.an);if(sh>.05)r.push((wy(f,S.an)-wy(f,S.hip))/sh)})});
+  if(r.length<3)return'';r.sort(function(a,b){return a-b});return r[r.length>>1]>1?'a':'b'}
+/* Hüftwinkel Bein zu Oberkörper. Unter 15° = Standbein, zählt nicht. */
+function hipFlex(f,S){var a=ang3(f,S.sh,S.hip,S.an);return a!==a||180-a<15?NaN:180-a}
+function legRows(){return[{id:'l',lab:'Links',side:'L',agg:'max',f:['la','lp'],fn:hipFlex,pts:function(S){return[S.sh,S.hip,S.an]},at:function(S){return S.hip},hints:[H_KNEE]},
+  {id:'r',lab:'Rechts',side:'R',agg:'max',f:['ra','rp'],fn:hipFlex,pts:function(S){return[S.sh,S.hip,S.an]},at:function(S){return S.hip},hints:[H_KNEE]}]}
 /* ---------- cm-Messung: Skala aus der Körpergröße ----------
    Kein LiDAR im Browser. Die App kennt deine Größe. Arm- und Beinlängen stehen im festen Verhältnis zur Größe
    (Oberarm 0,186 · Unterarm 0,146 · Oberschenkel 0,245 · Unterschenkel 0,246, nach Drillis/Contini).
@@ -276,11 +282,12 @@ var MEAS={
  laengs:{cam:'Seite',meas:'Abstand Becken zum Boden in cm, Maßstab aus deiner Größe. Die App erkennt das vordere Bein. Zählt: tiefster Punkt.',rows:[
   cmRow('l','Links vorn','l',spagat('L')),cmRow('r','Rechts vorn','r',spagat('R'))]},
  leahy:{cam:'Seite',meas:'Winkel Arm zu Oberkörper. Zählt: bester Winkel.',rows:armRows([['l'],['r']])},
- lat:{cam:'Seite',meas:'Winkel Arm zu Oberkörper. Zählt: bester Winkel. Nimm je ein Video pro Position (A Wand, B rund).',rows:armRows([['a','b'],['a','b']])},
+ lat:{cam:'Seite',meas:'Winkel Arm zu Oberkörper. 1 Video = 1 Position (A Wand oder B rund). Zählt: bester Arm. Die App erkennt Stehen (A) oder Sitzen (B), du kannst das Feld ändern.',rows:[
+  {id:'best',lab:'Bester Arm',side:'max',agg:'max',f:['a','b'],pick:latPos,fn:function(f,S){return ang3(f,S.hip,S.sh,S.wr)},pts:function(S){return[S.hip,S.sh,S.wr]},at:function(S){return S.sh},hints:[H_ELB]}]},
  aussenrot:{cam:'von vorn',meas:'Neigung des Unterarms zur Senkrechten. Zählt: bester Winkel.',rows:['L','R'].map(function(s){return{id:s.toLowerCase(),lab:s==='L'?'Links':'Rechts',side:s,agg:'max',f:[s.toLowerCase()],
   fn:function(f,S){if(!f.lm||Math.min(vis(f,S.el),vis(f,S.wr))<.5)return NaN;if(f.lm[S.wr*3+1]>f.lm[S.el*3+1])return NaN;var e=W(f,S.el),w=W(f,S.wr);return Math.atan2(Math.abs(w[0]-e[0]),Math.abs(w[1]-e[1]))*180/Math.PI},
   pts:function(S){return[S.el,S.wr]},at:function(S){return S.el},hints:[H_LEAN]}})},
- bein:{cam:'Seite',meas:'Winkel des Beins zum Boden (Rückenlage). Zählt: bester Winkel. Aktiv und passiv als zwei Videos.',rows:legRows()},
+ bein:{cam:'Seite',meas:'Winkel Bein zu Oberkörper. Zählt: bester Winkel. Aktiv (Bein heben an der Wand) und passiv (Vorbeuge) als zwei Videos.',rows:legRows()},
  zehen:{cam:'Seite',meas:'Tiefster Punkt der Hände relativ zu Knie und Fuß. Zählt: tiefster Punkt.',rows:[{id:'p',lab:'Tiefster Punkt',side:'best',f:['punkt'],opts:ZEHEN_OPT,custom:function(F){
   var best=-9,bt=0,wrBest=-9;
   F.forEach(function(f,i){if(!f.lm)return;['L','R'].forEach(function(s){var S=SIDE[s];if(Math.min(vis(f,S.kn),vis(f,S.to),vis(f,S.ix))<.5)return;
@@ -312,8 +319,9 @@ function calcRows(F,k,ctx){ctx=ctx||{H:175,Hdef:true};
   return cfg.rows.map(function(row){
     var out={id:row.id,lab:row.lab,unit:row.unit===undefined?'°':row.unit,f:row.f||[],opts:row.opts,extra:row.extra,side:row.side,val:NaN,t:0,hints:[],sub:''};
     if(row.custom){var c=row.custom(F,ctx);out.val=c.val;out.t=c.t||0;out.hints=c.hints||[];out.sub=c.sub||'';out.extraVal=c.extraVal;out.unit=(typeof c.val==='string')?'':out.unit;return out}
-    var sides=row.side==='avg'?['L','R']:[row.side],ser=sides.map(function(s){return medianSm(F.map(function(f){return f.lm?row.fn(f,SIDE[s]):NaN}))});
-    var comb=F.map(function(_,i){var v=ser.map(function(x){return x[i]}).filter(function(x){return x===x});return v.length?v.reduce(function(a,b){return a+b})/v.length:NaN});
+    var sides=row.side==='avg'||row.side==='max'?['L','R']:[row.side],ser=sides.map(function(s){return medianSm(F.map(function(f){return f.lm?row.fn(f,SIDE[s]):NaN}))});
+    var comb=F.map(function(_,i){var v=ser.map(function(x){return x[i]}).filter(function(x){return x===x});return!v.length?NaN:row.side==='max'?Math.max.apply(null,v):v.reduce(function(a,b){return a+b})/v.length});
+    if(row.pick)out.pick=row.pick(F);
     var bi=-1,bv=NaN;comb.forEach(function(v,i){if(v===v&&(bi<0||(row.agg==='min'?v<bv:v>bv))){bi=i;bv=v}});
     if(bi>=0){out.val=Math.round(bv);out.t=bi;
       (row.hints||[]).forEach(function(h){if(sides.some(function(s){return h.test(F[bi],SIDE[s])}))out.hints.push(h.text)})}
@@ -358,7 +366,7 @@ function drawPose(cv,vd,series,rows,idx){
     c.strokeStyle=acc;c.lineWidth=5*sc;c.beginPath();pts.forEach(function(j,i){var p=P(j);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.stroke();
     if(r.fn){var val=r.fn(f,S);if(val===val){var a=P(r.at(S));c.font='700 '+(18*sc)+'px system-ui,sans-serif';c.lineWidth=4*sc;c.strokeStyle='rgba(0,0,0,.7)';var tx=Math.round(val)+'°';c.strokeText(tx,a[0]+10*sc,a[1]-8*sc);c.fillStyle='#fff';c.fillText(tx,a[0]+10*sc,a[1]-8*sc)}}})})
 }
-function liveRows(k){var cfg=MEAS[k];if(!cfg)return[];return cfg.rows.filter(function(r){return r.fn&&r.pts}).map(function(r){return{pts:r.pts,at:r.at,fn:r.fn,sides:r.side==='avg'?['L','R']:[r.side]}})}
+function liveRows(k){var cfg=MEAS[k];if(!cfg)return[];return cfg.rows.filter(function(r){return r.fn&&r.pts}).map(function(r){return{pts:r.pts,at:r.at,fn:r.fn,sides:r.side==='avg'||r.side==='max'?['L','R']:[r.side]}})}
 function overlayPlayer(host,blob,series,k){
   var wrap=document.createElement('div');wrap.className='ov';wrap.style.aspectRatio=(series.w||3)+'/'+(series.h||4);
   var v=document.createElement('video');v.playsInline=true;v.muted=true;v.preload='auto';v.src=url(blob);
@@ -388,7 +396,7 @@ async function scanView(m,t,mid,done){
     /* Automatisch eintragen: jeder erkannte Wert geht sofort ins Feld. Korrektur bleibt möglich. */
     var nAuto=0;
     rows.forEach(function(r){if(prev[r.id]||!r.f.length||!(r.val===r.val&&r.val!==''))return;
-      var fk=r.f.filter(function(x){var v=m.w[t.k+'.'+x];return v===undefined||String(v).trim()===''})[0]||r.f[0];
+      var fk=r.pick||r.f.filter(function(x){var v=m.w[t.k+'.'+x];return v===undefined||String(v).trim()===''})[0]||r.f[0];
       store(r,String(r.val),fk);nAuto++});
     if(nAuto){put('messungen',m);prev=m.pose[t.k].rows;toast(nAuto===1?'Wert automatisch eingetragen':nAuto+' Werte automatisch eingetragen')}
     var h='<div id="pl"></div><div class="row"><button id="pp" style="min-width:110px">▶ Abspielen</button><input type="range" id="ps" min="0" max="1000" value="0" style="flex:1;min-height:44px"></div>';
@@ -470,7 +478,7 @@ async function run(mid,idx){
   var h='<div class="stack"><div class="row" style="justify-content:space-between"><button class="link" id="back">‹ Übersicht</button><span class="muted small">'+(idx+1)+' / '+TESTS.length+'</span></div>'+
   '<div class="bar"><i style="width:'+((idx+1)/TESTS.length*100)+'%"></i></div>'+
   '<div><span class="eyebrow">'+(t.intro?'Zuerst':'Test '+idx)+'</span><h2>'+esc(t.name)+'</h2><p class="muted" style="margin-top:6px">'+esc(t.what)+'</p></div>'+
-  (window.Figur&&Figur.has(t.k)?'<div class="card stack"><span class="eyebrow">So geht’s · mit dem Finger drehen</span><div class="fig" id="fig"></div><p class="figcap" id="figcap"></p><div class="views"><button id="vv">Vorn</button><button id="vs">Seite</button><button id="vh">Hinten</button><button id="vp">❚❚</button></div></div>':'')+
+  (window.Figur&&Figur.has(t.k)?'<div class="card stack"><span class="eyebrow">So geht’s · mit dem Finger drehen</span><div class="fig" id="fig"></div><p class="figcap" id="figcap"></p><div class="views"><button id="vb" aria-label="Stufe zurück">‹</button><button id="vp">❚❚</button><button id="vn" aria-label="Stufe vor">›</button></div><div class="views"><button id="vv">Vorn</button><button id="vs">Seite</button><button id="vh">Hinten</button></div></div>':'')+
   '<div class="stop"><b>Stopp-Regel.</b> Schmerz über 3 von 10, Stechen, Kribbeln oder „elektrisches“ Gefühl: Test sofort abbrechen. Wert notieren. Bei Bedarf Physio oder Arzt.</div>'+
   '<div class="card stack"><ol class="steps">'+t.steps.map(function(s){return'<li>'+esc(s)+'</li>'}).join('')+'</ol>'+
   (t.extra?'<p class="small"><b>Achtung:</b> '+esc(t.extra)+'</p>':'')+
@@ -484,9 +492,10 @@ async function run(mid,idx){
   '<button class="link" id="gal">Video aus Galerie wählen</button><input type="file" id="galf" accept="video/*" hidden></div>')+'</div>'+
   '<div class="nav"><div>'+(idx>0?'<button id="prev">Zurück</button>':'')+(idx<TESTS.length-1?'<button class="primary" id="next">Weiter</button>':'<button class="primary" id="fin">Messung speichern</button>')+'</div></div>';
   app.innerHTML=h;window.scrollTo(0,0);
-  var fig=$('#fig')&&Figur.mount($('#fig'),t.k,{caption:$('#figcap')});
+  var fig=$('#fig')&&Figur.mount($('#fig'),t.k,{caption:$('#figcap'),onstate:function(on){var b=$('#vp');if(b)b.textContent=on?'❚❚':'▶'}});
   if(fig){$('#vv').onclick=function(){fig.view(0)};$('#vs').onclick=function(){fig.view(90)};$('#vh').onclick=function(){fig.view(180)};
-    $('#vp').onclick=function(){this.textContent=fig.toggle()?'❚❚':'▶'}}
+    $('#vp').onclick=function(){this.textContent=fig.toggle()?'❚❚':'▶'};
+    $('#vb').onclick=function(){fig.step(-1)};$('#vn').onclick=function(){fig.step(1)}}
   async function save(){m.datum=m.datum||today();await put('messungen',m)}
   t.fields.forEach(function(f){var e=$('#f_'+f.k);var fn=function(){m.w[fieldKey(t,f)]=e.value;save()};e.addEventListener('input',fn);e.addEventListener('change',fn)});
   async function drawMedia(){

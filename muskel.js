@@ -85,6 +85,24 @@ function reach(Dm,pos,F,S,bp){
   var tw=slerp(Dfa,Dfh,.55);
   [['upperarm',Du],['lowerarm',tw],['hand',Dh]].forEach(function(p){Dm[p[0]+l]=slerp(Dm[p[0]+l],p[1],w)})}
 
+/* ---------- Faustgriff um einen Stab ----------
+   Ruhepose: Arm entlang x, Handfläche nach unten (-y), Knöchellinie entlang z.
+   Finger beugen = Drehung um z (links negativ, rechts positiv). Daumen schließt von der anderen Seite. */
+var FING=/^(thumb|index|middle|ring|pinky)/;
+var CURL={'01':55,'02':80,'03':55},TCURL={'01':[-35,10],'02':[0,50],'03':[0,55]};
+function RZ(d){var c=Math.cos(d*D),s=Math.sin(d*D);return[c,-s,0,s,c,0,0,0,1]}
+function RX(d){var c=Math.cos(d*D),s=Math.sin(d*D);return[1,0,0,0,c,-s,0,s,c]}
+function curl(Dm,F){M.order.forEach(function(i){var n=M.nodes[i].name,m=/^(thumb|index|middle|ring|pinky)_(0\d)_(l|r)$/.exec(n);if(!m)return;
+  var S=m[3].toUpperCase(),g=F[S].grip||0,s=S==='L'?1:-1,pn=M.nodes[M.parent[i]].name,R;
+  if(!g||!Dm[pn])return;
+  if(m[1]==='thumb'){var t=TCURL[m[2]]||[0,0];R=mx(RX(-s*t[0]*g),RZ(-s*t[1]*g))}else R=RZ(-s*(CURL[m[2]]||0)*g);
+  Dm[n]=mx(Dm[pn],R)})}
+/* Griffpunkt (Mitte der Faust) und Richtung der Knöchellinie, in Modell-Einheiten vor dem Skalieren */
+function grip(Dm,pos,S){var l='_'+S.toLowerCase(),W=M.world,N=M.names,h=Dm['hand'+l],s=S==='L'?1:-1;
+  var k=W[N['middle_01'+l]].t,ix=W[N['index_01'+l]].t,px=W[N['pinky_01'+l]].t,hd=W[N['hand'+l]].t;
+  var c=add(pos['hand'+l],mv(h,sub(add(k,[-s*GOFF[0],-GOFF[1],0]),hd)));return{c:c,d:norm(mv(h,sub(ix,px)))}}
+var GOFF=[.012,.024];
+
 /* Pose aus den Gelenk-Winkel-Matrizen von figur.js (F) → Hautpunkte + Gelenkpunkte J */
 function pose(F){
   var N=M.names,W=M.world,Dm={},pos={},down=[0,-1,0];
@@ -103,8 +121,9 @@ function pose(F){
     if(!Dm[n])Dm[n]=Dm[pn];
     pos[n]=n==='pelvis'?[0,0,0]:add(pos[pn],mv(Dm[pn],sub(W[i].t,W[p].t)))})}
   place();
-  if(F.L.ik||F.R.ik){reach(Dm,pos,F,'L',bp);reach(Dm,pos,F,'R',bp);
-    Object.keys(Dm).forEach(function(n){if(/^(thumb|index|middle|ring|pinky)/.test(n))delete Dm[n]});place()}
+  var gr=F.L.grip||F.R.grip;
+  if(F.L.ik||F.R.ik){reach(Dm,pos,F,'L',bp);reach(Dm,pos,F,'R',bp)}
+  if(F.L.ik||F.R.ik||gr){Object.keys(Dm).forEach(function(n){if(FING.test(n))delete Dm[n]});if(gr)curl(Dm,F);place()}
   var mats=M.joints.map(function(i){var n=M.nodes[i].name,R=Dm[n];if(!R||!pos[n])return null;return{R:R,t:sub(pos[n],mv(R,W[i].t))}});
   var s=M.scale,min=1e9;
   M.parts.forEach(function(P){var p=P.pos,q=P.nor,o=P.out,on=P.on,J=P.j,w=P.w;
@@ -116,6 +135,7 @@ function pose(F){
   function at(n){var v=pos[n];return[v[0]*s,v[1]*s-min,v[2]*s]}
   var J={pel:at('pelvis'),neck:at('neck_01')},h=add(pos.Head,mv(Dm.Head,[0,.1,.02]));J.head=[h[0]*s,h[1]*s-min,h[2]*s];
   ['L','R'].forEach(function(S){var l='_'+S.toLowerCase();J['sh'+S]=at('upperarm'+l);J['el'+S]=at('lowerarm'+l);J['wr'+S]=at('hand'+l);J['ha'+S]=at('middle_02'+l);
+    var gp=grip(Dm,pos,S);J['gp'+S]=[gp.c[0]*s,gp.c[1]*s-min,gp.c[2]*s];Object.defineProperty(J,'gd'+S,{value:gp.d});
     J['hp'+S]=at('thigh'+l);J['kn'+S]=at('calf'+l);J['an'+S]=at('foot'+l);J['to'+S]=at('ball_leaf'+l)});
   M.parts.forEach(function(P){for(var k=1;k<P.n*3;k+=3)P.out[k]-=min});
   return J}
