@@ -1,0 +1,5 @@
+_test/
+*.bak*
+*.bak.html
+STAND.md
+.DS_Store

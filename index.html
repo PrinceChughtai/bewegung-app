@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F4F1EA">
+<title>Bewegung</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bewegung">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{--bg:#F4F1EA;--card:#FFFFFF;--ink:#1B1B19;--muted:#6B675E;--line:#DDD8CC;--accent:#B5471B;--accent-soft:#F6E3D9;
+  --sys:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--serif:Georgia,"Iowan Old Style","Times New Roman",serif}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--card:#201F1C;--ink:#EDEAE2;--muted:#9A968B;--line:#35332E;--accent:#E0764A;--accent-soft:#3A2418;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--sys);padding:0 max(18px,env(safe-area-inset-right)) 96px max(18px,env(safe-area-inset-left))}
+#app{max-width:560px;margin:0 auto;padding-top:max(20px,env(safe-area-inset-top))}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.15;letter-spacing:-.01em}
+h1{font-size:2rem}h2{font-size:1.6rem}h3{font-size:1.2rem}
+p{margin:0}
+.muted{color:var(--muted)}.small{font-size:.9rem}
+.eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.stack{display:flex;flex-direction:column;gap:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+button,.btn{font:600 1.05rem var(--sys);min-height:52px;padding:0 20px;border-radius:12px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.full{width:100%}
+button.quiet{border-color:var(--line);color:var(--muted)}
+button.link{border:0;background:none;min-height:44px;padding:0 4px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,select,textarea{font:inherit;width:100%;min-height:52px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+label{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fields .wide{grid-column:1/-1}
+.stop{background:var(--accent-soft);border:1.5px solid var(--accent);border-radius:12px;padding:14px 16px}
+.stop b{color:var(--accent)}
+ol.steps{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
+.chip{display:inline-block;font-size:.82rem;font-weight:600;padding:6px 10px;border-radius:999px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.chip.goal{color:var(--accent);border-color:var(--accent)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer;min-height:60px}
+.item:last-child{border-bottom:0}
+.item .nr{font-family:var(--serif);color:var(--accent);font-size:1.2rem;min-width:2ch}
+.ok{color:var(--accent);font-weight:700}
+.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.media figure{margin:0;position:relative}
+.media img,.media video{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:#000;display:block}
+.media button{position:absolute;top:6px;right:6px;min-height:36px;padding:0 10px;font-size:.85rem;background:rgba(255,255,255,.92);color:#000;border-color:transparent}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(18px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.nav>div{max-width:560px;margin:0 auto;display:flex;gap:10px}.nav button{flex:1}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+td.d{font-weight:700}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp .media{grid-template-columns:1fr}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:100px;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:600;z-index:9}
+.big{font:600 5rem/1 var(--serif);color:var(--accent);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.big small{font-size:1.6rem;color:var(--muted);margin-left:4px}
+.hint{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:.95rem}
+.scan{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 40px max(18px,env(safe-area-inset-left))}
+.scanin{max-width:560px;margin:0 auto}
+input[type=range]{accent-color:var(--accent);padding:0}
+.ov{position:relative;background:#000;border-radius:12px;overflow:hidden;max-width:100%}
+.ov video,.ov canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ov video{object-fit:contain}
+.ov canvas{pointer-events:none}
+.media button.meas{left:6px;right:auto;background:var(--accent);color:#fff}
+.pc{display:flex;flex-direction:column;gap:10px}
+.pgrid{align-items:start;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+'use strict';
+
+/* ---------- Tests (aus beweglichkeits-check.html, unverändert übernommen) ---------- */
+var TESTS=[
+{k:'gespraech',name:'Gespräch',intro:true,
+ what:'5 Minuten, vor dem ersten Test.',
+ steps:['Trainingswoche: Wann Sport, wann Ruhetag?','Vorgeschichte: Verletzungen, Entzündungen, was hat geholfen?','Ziel in 3 Monaten in eigenen Worten.','Schlaf und Stress auf 0–10.'],
+ fields:[{k:'schmerz',l:'Schmerz heute (0–10)',t:'num'},{k:'ziel',l:'Ziel',t:'text',wide:1},{k:'notiz',l:'Notiz (Vorgeschichte)',t:'text',wide:1}]},
+{k:'rueckenkratz',name:'Rückenkratz-Test',
+ what:'Misst Rotation und Beweglichkeit beider Schultern zusammen.',
+ steps:['Aufrecht stehen. Rechte Hand über die Schulter nach unten zum Rücken.','Linke Hand von unten den Rücken hoch.','Finger aufeinander zu schieben, nicht ziehen. 2 Sekunden halten.','Abstand der Mittelfinger messen. Dann Seiten tauschen.'],
+ goal:'Finger berühren sich (0 cm). Überlappen = Minus-Wert.',cam:'von hinten',
+ fields:[{k:'r',l:'Rechts oben (cm)',t:'num'},{k:'l',l:'Links oben (cm)',t:'num'}]},
+{k:'leahy',name:'Leahy-Stab-Test',
+ what:'Arm hoch mit Außenrotation. Gesamtwert für die Schulter nach oben.',
+ steps:['Aufrecht auf eine Bank setzen. Stab in eine Hand, Handfläche nach oben.','Der Stab bleibt die ganze Zeit waagerecht zum Boden.','Arm gestreckt langsam nach oben heben.','Stab dreht sich oder Ellbogen beugt: Grenze erreicht.','Von der Seite filmen. Winkel zwischen Oberkörper und Arm messen.'],
+ goal:'Voll: 180°',cam:'Seite',
+ fields:[{k:'l',l:'Links (°)',t:'num'},{k:'r',l:'Rechts (°)',t:'num'}]},
+{k:'lat',name:'Latissimus-Vergleich',
+ what:'Gleiche Bewegung, 2 Rückenpositionen. Ist rund deutlich schlechter, bremst der Latissimus.',
+ steps:['Stab schulterbreit, Handflächen nach oben.','Position A: Rücken an der Wand stehen, Arme hoch. Grenze: unterer Rücken löst sich von der Wand.','Position B: knien, Rücken rund, Stirn Richtung Knie. Arme nach vorn hoch. Grenze: Kopf verliert Kontakt.','Beide von der Seite filmen, Winkel vergleichen.'],
+ goal:'180° auch mit rundem Rücken',cam:'Seite',
+ fields:[{k:'a',l:'A Wand (°)',t:'num'},{k:'b',l:'B rund (°)',t:'num'}]},
+{k:'brust',name:'Brustmuskel-Test',
+ what:'Isoliert den großen Brustmuskel.',
+ steps:['Auf eine schmale Bank oder einen Hocker setzen.','Arme gestreckt seitlich auf Kopfhöhe, Daumen zeigen nach hinten.','Eine zweite Person führt beide Daumen langsam nach hinten bis zur Grenze.','Von oben schauen: Winkel des Oberarms hinter der Körperlinie.'],
+ goal:'Mind. 45° hinter der Körperlinie',cam:'von oben oder hinten',
+ fields:[{k:'l',l:'Links (°)',t:'num'},{k:'r',l:'Rechts (°)',t:'num'}]},
+{k:'aussenrot',name:'Außenrotation',
+ what:'Wichtig für jede Bewegung über Kopf.',
+ steps:['Sitzen, Ellbogen auf das Knie stützen. Ellbogen und Schulter auf einer Linie.','Unterarm zeigt senkrecht nach oben.','Unterarm langsam nach hinten drehen. Ellbogen bleibt liegen.','Von vorn filmen. Winkel hinter der Senkrechten messen.'],
+ goal:'Voll: 45° hinter senkrecht. Mind. 15° für Überkopf-Sport.',cam:'von vorn',
+ fields:[{k:'l',l:'Links (°)',t:'num'},{k:'r',l:'Rechts (°)',t:'num'}]},
+{k:'zehen',name:'Zehen berühren',
+ what:'Messen mit Berührungspunkten. Dauert 5 Sekunden.',
+ steps:['Stehen, Füße zusammen, Knie gestreckt.','Hände an den Beinen nach unten gleiten lassen. Nach vorn zu den Füßen reichen.','Tiefsten Punkt notieren.'],
+ goal:'Handflächen am Boden',cam:'Seite',
+ fields:[{k:'punkt',l:'Tiefster Punkt',t:'sel',o:['','Unter Knie','Schienbein','Fußrücken','Fingerspitzen am Boden','Handflächen am Boden'],wide:1}]},
+{k:'bein',name:'Bein heben: aktiv gegen passiv',
+ what:'Große Lücke = Kraft trainieren. Kleine Lücke = mehr dehnen.',
+ steps:['Rückenlage, beide Beine gestreckt.','Aktiv: ein Bein gestreckt so hoch wie möglich heben, ohne Hilfe. Winkel messen.','Passiv: eine zweite Person hebt das gleiche Bein weiter bis zur Grenze. Knie bleibt gestreckt.','Seiten tauschen.'],
+ goal:'Lücke = passiv minus aktiv',cam:'Seite',
+ fields:[{k:'la',l:'Links aktiv (°)',t:'num'},{k:'lp',l:'Links passiv (°)',t:'num'},{k:'ra',l:'Rechts aktiv (°)',t:'num'},{k:'rp',l:'Rechts passiv (°)',t:'num'}]},
+{k:'schneider',name:'Schneidersitz an der Wand',
+ what:'Ein leichter Seitspagat. Klappt das nicht, wird der Seitspagat schwer.',
+ steps:['Mit dem Rücken an die Wand setzen.','Fußsohlen zusammen, Füße nah zum Körper ziehen.','Knie ohne Hände nach außen und unten sinken lassen.','Abstand Knie zum Boden messen, beide Seiten.'],
+ goal:'Waden liegen am Boden',cam:'von vorn',
+ fields:[{k:'l',l:'Knie links (cm)',t:'num'},{k:'r',l:'Knie rechts (cm)',t:'num'}]},
+{k:'graetsche',name:'Grätsche vorbeugen',
+ what:'Prüft, ob das Becken weit genug nach vorn kippt.',
+ steps:['Beine maximal weit grätschen, dann ein Stück zurück.','Rücken darf rund werden. Nach vorn beugen.','Abstand Stirn zum Boden messen.'],
+ goal:'Kopf berührt den Boden',cam:'Seite',
+ fields:[{k:'cm',l:'Stirn–Boden (cm)',t:'num'}]},
+{k:'hocke',name:'Tiefe Hocke',
+ what:'Hüfte, Knie und Sprunggelenk zusammen.',
+ steps:['Füße schulterbreit, Fußspitzen leicht nach außen.','So tief wie möglich in die Hocke, Fersen bleiben unten.','Halten. Zeit stoppen, bis die Fersen abheben oder du umkippst.'],
+ goal:'30 s ruhig halten',cam:'Seite',
+ fields:[{k:'s',l:'Zeit (Sekunden)',t:'num'},{k:'fersen',l:'Fersen unten?',t:'sel',o:['','ja','nein']}]},
+{k:'laengs',name:'Längsspagat',
+ what:'Nur messen, nicht erzwingen. Hände auf Blöcken oder Stühlen links und rechts.',
+ steps:['Ein Bein vorn, ein Bein hinten. Hüfte zeigt gerade nach vorn.','Langsam nach unten rutschen bis zur Grenze. Hände stützen.','Abstand Becken zum Boden messen. Seite wechseln.'],
+ goal:'Becken am Boden',cam:'Seite',
+ fields:[{k:'l',l:'Links vorn (cm)',t:'num'},{k:'r',l:'Rechts vorn (cm)',t:'num'}]},
+{k:'nerv',name:'Nerv-Test in 10 Stufen',
+ what:'Misst, ab welcher Stufe der Ischiasnerv an der Beinrückseite spannt.',
+ steps:['Ferse auf eine Kiste zwischen Knie- und Hüfthöhe.','Knie strecken.','Fuß und Zehen zu dir ziehen.','Bein leicht vor das Standbein führen.','Bein nach innen drehen.','Hüfte nach vorn kippen.','Unteren Rücken rund machen.','Oberen Rücken rund machen.','Kinn zur Brust ziehen.','Fuß greifen und alles zusammenziehen.'],
+ extra:'Beim ersten elektrischen oder kribbelnden Gefühl sofort stoppen. Diese Stufe notieren. Kein Halten, kein Wippen. Gefühl schon bei Stufe 1–3, Taubheit oder Schmerz ins Bein: Arzt oder Physio.',
+ goal:'Stufe 10 ohne Nervengefühl',cam:'Seite',
+ fields:[{k:'l',l:'Stufe links (1–10)',t:'num'},{k:'r',l:'Stufe rechts (1–10)',t:'num'},{k:'wo',l:'Wo gespürt?',t:'text',wide:1}]}
+];
+var T={};TESTS.forEach(function(t){T[t.k]=t});
+
+/* ---------- IndexedDB ---------- */
+var db=null,mem={people:{},messungen:{},medien:{}},useMem=false;
+function openDB(){return new Promise(function(res){
+  try{var r=indexedDB.open('ist-zustand-v1',1);
+    r.onupgradeneeded=function(){var d=r.result;['people','messungen','medien'].forEach(function(s){d.createObjectStore(s,{keyPath:'id'})})};
+    r.onsuccess=function(){db=r.result;res()};
+    r.onerror=function(){useMem=true;res()};
+  }catch(e){useMem=true;res()}})}
+function tx(s,mode){return db.transaction(s,mode).objectStore(s)}
+function all(s){return new Promise(function(res){if(useMem)return res(Object.keys(mem[s]).map(function(k){return mem[s][k]}));
+  var q=tx(s,'readonly').getAll();q.onsuccess=function(){res(q.result)};q.onerror=function(){res([])}})}
+function get(s,id){return new Promise(function(res){if(useMem)return res(mem[s][id]);
+  var q=tx(s,'readonly').get(id);q.onsuccess=function(){res(q.result)};q.onerror=function(){res()}})}
+function put(s,o){return new Promise(function(res){if(useMem){mem[s][o.id]=o;return res()}
+  var q=tx(s,'readwrite').put(o);q.onsuccess=function(){res()};q.onerror=function(){res()}})}
+function del(s,id){return new Promise(function(res){if(useMem){delete mem[s][id];return res()}
+  var q=tx(s,'readwrite').delete(id);q.onsuccess=function(){res()};q.onerror=function(){res()}})}
+
+/* ---------- Helfer ---------- */
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dDE(s){var p=(s||'').split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:s}
+function $(sel,root){return(root||document).querySelector(sel)}
+var app=$('#app');
+function toast(t){var e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove()},2200)}
+var urls=[];function url(b){var u=URL.createObjectURL(b);urls.push(u);return u}
+function freeUrls(){urls.forEach(function(u){URL.revokeObjectURL(u)});urls=[]}
+function fieldKey(t,f){return t.k+'.'+f.k}
+function filled(m,t){return t.fields.some(function(f){var v=m.w[fieldKey(t,f)];return v!==undefined&&String(v).trim()!==''})||((m.media[t.k]||[]).length>0)}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+
+/* ---------- Zustand ---------- */
+var S={people:[],messungen:[],personId:null,view:'home'};
+async function load(){
+  S.people=(await all('people')).sort(function(a,b){return a.created-b.created});
+  S.messungen=(await all('messungen')).sort(function(a,b){return b.datum.localeCompare(a.datum)||b.created-a.created});
+  var pid=lsGet('ist-person');
+  if(!S.people.some(function(p){return p.id===pid}))pid=S.people.length?S.people[0].id:null;
+  S.personId=pid;
+}
+function myMess(){return S.messungen.filter(function(m){return m.personId===S.personId&&m.fertig})}
+
+/* ---------- 3D-Körpererkennung (MediaPipe PoseLandmarker, lokal) ---------- */
+var SIDE={L:{sh:11,el:13,wr:15,ix:19,hip:23,kn:25,an:27,he:29,to:31},R:{sh:12,el:14,wr:16,ix:20,hip:24,kn:26,an:28,he:30,to:32}};
+var BONES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[27,29],[29,31],[27,31],[28,30],[30,32],[28,32]];
+var FPS=15,poseP=null,lastTs=0;
+function tsNext(){lastTs=Math.max(lastTs+1,Math.round(performance.now()));return lastTs}
+function absUrl(p){return new URL(p,document.baseURI).href}
+function getPose(){
+  if(!poseP){poseP=(async function(){
+    var mod=await import(absUrl('mp/vision_bundle.mjs'));
+    var fs=await mod.FilesetResolver.forVisionTasks(absUrl('mp/wasm'));
+    return mod.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:absUrl('mp/pose_landmarker_full.task')},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
+  })();poseP.catch(function(){poseP=null})}
+  return poseP}
+function r3(x){return Math.round(x*1000)/1000}
+function pack(res,t){
+  var l=res&&res.landmarks&&res.landmarks[0],w=res&&res.worldLandmarks&&res.worldLandmarks[0];
+  if(!l||!w)return{t:r3(t),lm:null};
+  var lm=[],ww=[];for(var i=0;i<33;i++){lm.push(r3(l[i].x),r3(l[i].y),r3(l[i].visibility||0));ww.push(r3(w[i].x),r3(w[i].y),r3(w[i].z))}
+  return{t:r3(t),lm:lm,w:ww}}
+function vis(f,j){return f.lm[j*3+2]}
+function W(f,j){return[f.w[j*3],f.w[j*3+1],f.w[j*3+2]]}
+function ang3(f,a,b,c){
+  if(!f||!f.lm)return NaN;if(Math.min(vis(f,a),vis(f,b),vis(f,c))<.5)return NaN;
+  var A=W(f,a),B=W(f,b),C=W(f,c),u=[A[0]-B[0],A[1]-B[1],A[2]-B[2]],v=[C[0]-B[0],C[1]-B[1],C[2]-B[2]];
+  var d=u[0]*v[0]+u[1]*v[1]+u[2]*v[2],n=Math.hypot(u[0],u[1],u[2])*Math.hypot(v[0],v[1],v[2]);
+  if(!n)return NaN;return Math.acos(Math.max(-1,Math.min(1,d/n)))*180/Math.PI}
+function lean(f,S){if(!f.lm||Math.min(vis(f,S.sh),vis(f,S.hip))<.5)return NaN;var a=W(f,S.hip),b=W(f,S.sh);
+  var dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],n=Math.hypot(dx,dy,dz);return n?Math.acos(Math.min(1,Math.abs(dy)/n))*180/Math.PI:NaN}
+var H_ELB={test:function(f,S){return ang3(f,S.sh,S.el,S.wr)<160},text:'Ellbogen beugt. Arm gestreckt halten.'};
+var H_LEAN={test:function(f,S){return lean(f,S)>15},text:'Oberkörper kippt. Aufrecht bleiben.'};
+var H_KNEE={test:function(f,S){return ang3(f,S.hip,S.kn,S.an)<165},text:'Knie beugt. Bein gestreckt halten.'};
+var ZEHEN_OPT=['Unter Knie','Schienbein','Fußrücken','Fingerspitzen am Boden','Handflächen am Boden'];
+function armRows(unitFields){return['L','R'].map(function(s,i){return{id:s.toLowerCase(),lab:s==='L'?'Links':'Rechts',side:s,agg:'max',f:unitFields[i],
+  fn:function(f,S){return ang3(f,S.hip,S.sh,S.wr)},pts:function(S){return[S.hip,S.sh,S.wr]},at:function(S){return S.sh},hints:[H_ELB,H_LEAN]}})}
+function legRows(){return[{id:'l',lab:'Links',side:'L',agg:'max',f:['la','lp'],fn:function(f,S){var a=ang3(f,S.sh,S.hip,S.an);return a!==a?NaN:180-a},pts:function(S){return[S.sh,S.hip,S.an]},at:function(S){return S.hip},hints:[H_KNEE]},
+  {id:'r',lab:'Rechts',side:'R',agg:'max',f:['ra','rp'],fn:function(f,S){var a=ang3(f,S.sh,S.hip,S.an);return a!==a?NaN:180-a},pts:function(S){return[S.sh,S.hip,S.an]},at:function(S){return S.hip},hints:[H_KNEE]}]}
+var MEAS={
+ leahy:{cam:'Seite',meas:'Winkel Arm zu Oberkörper. Zählt: bester Winkel.',rows:armRows([['l'],['r']])},
+ lat:{cam:'Seite',meas:'Winkel Arm zu Oberkörper. Zählt: bester Winkel. Nimm je ein Video pro Position (A Wand, B rund).',rows:armRows([['a','b'],['a','b']])},
+ aussenrot:{cam:'von vorn',meas:'Neigung des Unterarms zur Senkrechten. Zählt: bester Winkel.',rows:['L','R'].map(function(s){return{id:s.toLowerCase(),lab:s==='L'?'Links':'Rechts',side:s,agg:'max',f:[s.toLowerCase()],
+  fn:function(f,S){if(!f.lm||Math.min(vis(f,S.el),vis(f,S.wr))<.5)return NaN;if(f.lm[S.wr*3+1]>f.lm[S.el*3+1])return NaN;var e=W(f,S.el),w=W(f,S.wr);return Math.atan2(Math.abs(w[0]-e[0]),Math.abs(w[1]-e[1]))*180/Math.PI},
+  pts:function(S){return[S.el,S.wr]},at:function(S){return S.el},hints:[H_LEAN]}})},
+ bein:{cam:'Seite',meas:'Winkel des Beins zum Boden (Rückenlage). Zählt: bester Winkel. Aktiv und passiv als zwei Videos.',rows:legRows()},
+ zehen:{cam:'Seite',meas:'Tiefster Punkt der Hände relativ zu Knie und Fuß. Zählt: tiefster Punkt.',rows:[{id:'p',lab:'Tiefster Punkt',side:'best',f:['punkt'],opts:ZEHEN_OPT,custom:function(F){
+  var best=-9,bt=0,wrBest=-9;
+  F.forEach(function(f,i){if(!f.lm)return;['L','R'].forEach(function(s){var S=SIDE[s];if(Math.min(vis(f,S.kn),vis(f,S.to),vis(f,S.ix))<.5)return;
+    var ky=f.lm[S.kn*3+1],ty=f.lm[S.to*3+1],den=ty-ky;if(den<.05)return;
+    var r=(f.lm[S.ix*3+1]-ky)/den;if(r>best){best=r;bt=i;wrBest=vis(f,S.wr)>.5?(f.lm[S.wr*3+1]-ky)/den:-9}})});
+  if(best<-5)return{val:NaN};
+  var v=wrBest>=.93?'Handflächen am Boden':best>=.93?'Fingerspitzen am Boden':best>=.8?'Fußrücken':best>=.5?'Schienbein':best>=.2?'Unter Knie':'Über dem Knie';
+  var hints=[];if(F[bt]&&['L','R'].some(function(s){return H_KNEE.test(F[bt],SIDE[s])}))hints.push(H_KNEE.text);
+  return{val:v,t:bt,hints:hints,sub:Math.round(Math.max(0,Math.min(1.2,best))*100)+' % der Strecke Knie bis Fuß'}}}]},
+ hocke:{cam:'Seite',meas:'Haltezeit in der tiefen Hocke (Knie unter 110°). Zählt: längste Haltezeit.',rows:[
+  {id:'s',lab:'Haltezeit',unit:'s',side:'avg',f:['s'],extra:'fersen',custom:function(F){
+    function knee(f){var a=[];['L','R'].forEach(function(s){var v=ang3(f,SIDE[s].hip,SIDE[s].kn,SIDE[s].an);if(v===v)a.push(v)});return a.length?a.reduce(function(x,y){return x+y})/a.length:NaN}
+    function lift(f){var o=[];['L','R'].forEach(function(s){var S=SIDE[s];if(!f.lm||Math.min(vis(f,S.he),vis(f,S.to),vis(f,S.kn),vis(f,S.an))<.4)return;
+      var sh=Math.hypot(f.lm[S.kn*3]-f.lm[S.an*3],f.lm[S.kn*3+1]-f.lm[S.an*3+1]);if(sh)o.push((f.lm[S.to*3+1]-f.lm[S.he*3+1])/sh)});return o.length?Math.max.apply(null,o):0}
+    var run=0,start=0,best=0,bs=0,be=0,liftMax=0,minK=999;
+    F.forEach(function(f,i){var k=knee(f);if(k===k&&k<minK)minK=k;var deep=k===k&&k<110;
+      if(deep){if(!run)start=i;run++;if(run>best){best=run;bs=start;be=i}}else run=0});
+    var hold=best?Math.round((F[be].t-F[bs].t+1/FPS)*10)/10:0,hints=[],fersen='ja';
+    for(var i=bs;best&&i<=be;i++)liftMax=Math.max(liftMax,lift(F[i]));
+    if(best&&liftMax>.25){hints.push('Ferse hebt ab. Gewicht über die ganze Fußsohle.');fersen='nein'}
+    if(!best)hints.push(minK<999?'Nicht tief genug: Knie bleiben über 110°. Tiefer gehen.':'Beine nicht sichtbar.');
+    return{val:hold,t:bs,hints:hints,extraVal:best?fersen:'',sub:best?'Fersen '+(fersen==='ja'?'bleiben unten':'heben ab'):''}}},
+  {id:'k',lab:'Tiefster Kniewinkel',side:'avg',agg:'min',f:[],fn:function(f,S){return ang3(f,S.hip,S.kn,S.an)},pts:function(S){return[S.hip,S.kn,S.an]},at:function(S){return S.kn},hints:[]}]}
+};
+function medianSm(a){return a.map(function(_,i){var w=[];for(var j=i-2;j<=i+2;j++)if(a[j]===a[j]&&a[j]!==undefined)w.push(a[j]);
+  if(w.length<3)return NaN;w.sort(function(x,y){return x-y});return w[w.length>>1]})}
+function calcRows(F,k){
+  var cfg=MEAS[k];if(!cfg)return[];
+  return cfg.rows.map(function(row){
+    var out={id:row.id,lab:row.lab,unit:row.unit===undefined?'°':row.unit,f:row.f||[],opts:row.opts,extra:row.extra,side:row.side,val:NaN,t:0,hints:[],sub:''};
+    if(row.custom){var c=row.custom(F);out.val=c.val;out.t=c.t||0;out.hints=c.hints||[];out.sub=c.sub||'';out.extraVal=c.extraVal;out.unit=(typeof c.val==='string')?'':out.unit;return out}
+    var sides=row.side==='avg'?['L','R']:[row.side],ser=sides.map(function(s){return medianSm(F.map(function(f){return f.lm?row.fn(f,SIDE[s]):NaN}))});
+    var comb=F.map(function(_,i){var v=ser.map(function(x){return x[i]}).filter(function(x){return x===x});return v.length?v.reduce(function(a,b){return a+b})/v.length:NaN});
+    var bi=-1,bv=NaN;comb.forEach(function(v,i){if(v===v&&(bi<0||(row.agg==='min'?v<bv:v>bv))){bi=i;bv=v}});
+    if(bi>=0){out.val=Math.round(bv);out.t=bi;
+      (row.hints||[]).forEach(function(h){if(sides.some(function(s){return h.test(F[bi],SIDE[s])}))out.hints.push(h.text)})}
+    return out})}
+function fmtVal(r){return r.val===r.val&&r.val!==''?(typeof r.val==='number'?String(r.val).replace('.',','):r.val):'–'}
+
+async function analyze(blob,prog){
+  var pl=await getPose(),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
+  var u=URL.createObjectURL(blob);v.src=u;
+  await new Promise(function(res,rej){v.onloadedmetadata=res;v.onerror=function(){rej(new Error('Video nicht lesbar'))}});
+  if(!isFinite(v.duration)){v.currentTime=1e7;await new Promise(function(r){v.onseeked=r;v.ontimeupdate=r});v.onseeked=null;v.ontimeupdate=null}
+  var dur=v.duration;if(!isFinite(dur)||dur<=0)throw new Error('Video ohne Länge');
+  var n=Math.max(1,Math.min(Math.floor(dur*FPS),600)),frames=[];
+  if(v.readyState<2)await new Promise(function(r){v.onloadeddata=r});
+  for(var i=0;i<n;i++){
+    var t=i/FPS;v.currentTime=t;await new Promise(function(r){v.onseeked=r});
+    frames.push(pack(pl.detectForVideo(v,tsNext()),t));
+    if(prog&&i%3===0){prog((i+1)/n);await new Promise(function(r){setTimeout(r,0)})}}
+  var w=v.videoWidth,h=v.videoHeight;URL.revokeObjectURL(u);if(prog)prog(1);
+  return{v:1,fps:FPS,w:w,h:h,dur:dur,frames:frames}}
+
+function drawPose(cv,vd,series,rows,idx){
+  var w=series.w||vd.videoWidth||640,h=series.h||vd.videoHeight||480;if(cv.width!==w){cv.width=w;cv.height=h}
+  var c=cv.getContext('2d');c.clearRect(0,0,w,h);var f=series.frames[Math.max(0,Math.min(series.frames.length-1,idx))];if(!f||!f.lm)return;
+  var sc=Math.max(1,w/420),acc='#E0764A';c.lineCap='round';c.lineJoin='round';
+  function P(j){return[f.lm[j*3]*w,f.lm[j*3+1]*h]}
+  c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=2.5*sc;
+  BONES.forEach(function(b){if(Math.min(vis(f,b[0]),vis(f,b[1]))<.4)return;var p=P(b[0]),q=P(b[1]);c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke()});
+  c.fillStyle='#fff';for(var j=11;j<33;j++){if(vis(f,j)<.4)continue;var p=P(j);c.beginPath();c.arc(p[0],p[1],3*sc,0,7);c.fill()}
+  (rows||[]).forEach(function(r){if(!r.pts||!r.sides)return;r.sides.forEach(function(s){var S=SIDE[s],pts=r.pts(S);if(pts.some(function(j){return vis(f,j)<.4}))return;
+    c.strokeStyle=acc;c.lineWidth=5*sc;c.beginPath();pts.forEach(function(j,i){var p=P(j);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.stroke();
+    if(r.fn){var val=r.fn(f,S);if(val===val){var a=P(r.at(S));c.font='700 '+(18*sc)+'px system-ui,sans-serif';c.lineWidth=4*sc;c.strokeStyle='rgba(0,0,0,.7)';var tx=Math.round(val)+'°';c.strokeText(tx,a[0]+10*sc,a[1]-8*sc);c.fillStyle='#fff';c.fillText(tx,a[0]+10*sc,a[1]-8*sc)}}})})
+}
+function liveRows(k){var cfg=MEAS[k];if(!cfg)return[];return cfg.rows.filter(function(r){return r.fn&&r.pts}).map(function(r){return{pts:r.pts,at:r.at,fn:r.fn,sides:r.side==='avg'?['L','R']:[r.side]}})}
+function overlayPlayer(host,blob,series,k){
+  var wrap=document.createElement('div');wrap.className='ov';wrap.style.aspectRatio=(series.w||3)+'/'+(series.h||4);
+  var v=document.createElement('video');v.playsInline=true;v.muted=true;v.preload='auto';v.src=url(blob);
+  var cv=document.createElement('canvas');wrap.appendChild(v);wrap.appendChild(cv);host.appendChild(wrap);
+  var rows=liveRows(k),raf=0;
+  function draw(){drawPose(cv,v,series,rows,Math.round(v.currentTime*series.fps))}
+  function tick(){draw();if(!v.paused&&!v.ended)raf=requestAnimationFrame(tick)}
+  v.addEventListener('play',tick);v.addEventListener('seeked',draw);v.addEventListener('loadeddata',draw);v.addEventListener('timeupdate',draw);
+  return{v:v,draw:draw,wrap:wrap}}
+
+/* ---------- Auswertungs-Ansicht ---------- */
+var HINT='Richtwert, keine medizinische Messung. Abweichung ±5–10° je nach Kamerawinkel und Kleidung.';
+async function scanView(m,t,mid,done){
+  var cfg=MEAS[t.k],rec=await get('medien',mid);if(!cfg||!rec)return done();
+  var ov=document.createElement('div');ov.className='scan';document.body.appendChild(ov);
+  function close(){ov.remove();done()}
+  function shell(inner){ov.innerHTML='<div class="scanin stack"><div class="row" style="justify-content:space-between"><button class="link" id="sx">‹ Zurück</button><span class="eyebrow">Auswertung</span></div><div><h2>'+esc(t.name)+'</h2><p class="muted small" style="margin-top:4px">Kamera: '+esc(cfg.cam)+'. '+esc(cfg.meas)+'</p></div>'+inner+'</div>';$('#sx',ov).onclick=close}
+  async function run1(force){
+    if(!rec.pose||force){
+      shell('<div class="card stack"><b id="pt">Modell lädt …</b><div class="bar"><i id="pb" style="width:0%"></i></div><p class="muted small">Die Auswertung läuft auf dem Gerät. Das Video verlässt es nicht.</p></div>');
+      try{rec.pose=await analyze(rec.blob,function(p){var b=$('#pb',ov);if(b){b.style.width=Math.round(p*100)+'%';$('#pt',ov).textContent='Körper wird erkannt … '+Math.round(p*100)+' %'}});await put('medien',rec)}
+      catch(e){shell('<div class="stop"><b>Auswertung nicht möglich.</b> '+esc(e&&e.message||e)+'<br>Trage den Wert von Hand ein.</div>');return}}
+    show()}
+  function show(){
+    var S=rec.pose,F=S.frames,det=F.filter(function(f){return f.lm}).length,rows=calcRows(F,t.k);
+    var prev=(m.pose&&m.pose[t.k]&&m.pose[t.k].mid===mid)?m.pose[t.k].rows:{};
+    var h='<div id="pl"></div><div class="row"><button id="pp" style="min-width:110px">▶ Abspielen</button><input type="range" id="ps" min="0" max="1000" value="0" style="flex:1;min-height:44px"></div>';
+    if(det<F.length*.6)h+='<div class="stop"><b>Körper oft nicht erkannt</b> ('+det+' von '+F.length+' Bildern). Ganzer Körper im Bild, gutes Licht, Kamera ruhig.</div>';
+    rows.forEach(function(r,i){var pv=prev[r.id],shown=pv&&pv.val!==undefined?pv.val:(r.val===r.val?r.val:'');
+      h+='<div class="card stack" data-r="'+i+'"><div class="row" style="justify-content:space-between"><span class="eyebrow">'+esc(r.lab)+'</span>'+(r.val===r.val?'<button class="link" data-seek="'+i+'">Zum besten Bild</button>':'')+'</div>'+
+      '<div class="big">'+(r.val===r.val&&r.val!==''?esc(fmtVal(r)):'–')+'<small>'+esc(r.unit||'')+'</small></div>'+
+      (r.sub?'<p class="muted small">'+esc(r.sub)+'</p>':'')+
+      (r.val===r.val?'':'<p class="muted small">Nicht sichtbar genug. Neues Video mit ganzem Körper aufnehmen.</p>')+
+      r.hints.map(function(x){return'<div class="hint">'+esc(x)+'</div>'}).join('');
+      if(r.f.length){var ctl=r.opts?'<select id="cv'+i+'">'+['']. concat(r.opts).map(function(o){return'<option'+(String(o)===String(shown)?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>':'<input id="cv'+i+'" inputmode="decimal" value="'+esc(shown)+'" autocomplete="off">';
+        var fl=r.f.map(function(fk){var fd=t.fields.filter(function(x){return x.k===fk})[0];return'<option value="'+fk+'">'+esc(fd?fd.l:fk)+'</option>'}).join('');
+        h+='<div class="fields"><label>Wert (korrigierbar)'+ctl+'</label><label>Ins Feld'+(r.f.length>1?'<select id="cf'+i+'">'+fl+'</select>':'<input value="'+esc((t.fields.filter(function(x){return x.k===r.f[0]})[0]||{}).l||'')+'" disabled>')+'</label></div><button class="primary full" data-ok="'+i+'">Übernehmen</button>'}
+      h+='</div>'});
+    h+='<p class="muted small">'+HINT+'</p><button class="link" id="redo" style="align-self:flex-start">Neu auswerten</button>';
+    shell(h);
+    var pl=overlayPlayer($('#pl',ov),rec.blob,S,t.k),v=pl.v,ps=$('#ps',ov),pp=$('#pp',ov);
+    var sr=liveRows(t.k);
+    v.addEventListener('timeupdate',function(){if(v.duration)ps.value=Math.round(v.currentTime/v.duration*1000)});
+    ps.oninput=function(){v.pause();v.currentTime=ps.value/1000*(v.duration||S.dur)};
+    pp.onclick=function(){if(v.paused){v.play();pp.textContent='❚❚ Pause'}else{v.pause();pp.textContent='▶ Abspielen'}};
+    v.addEventListener('ended',function(){pp.textContent='▶ Abspielen'});
+    ov.querySelectorAll('[data-seek]').forEach(function(b){b.onclick=function(){v.pause();pp.textContent='▶ Abspielen';v.currentTime=rows[+b.dataset.seek].t/S.fps+.001}});
+    ov.querySelectorAll('[data-ok]').forEach(function(b){b.onclick=async function(){
+      var i=+b.dataset.ok,r=rows[i],val=$('#cv'+i,ov).value,fk=($('#cf'+i,ov)||{value:r.f[0]}).value;
+      m.w[t.k+'.'+fk]=val;if(r.extra&&r.extraVal)m.w[t.k+'.'+r.extra]=r.extraVal;
+      m.pose=m.pose||{};var pe=m.pose[t.k]&&m.pose[t.k].mid===mid?m.pose[t.k]:{mid:mid,rows:{}};
+      pe.rows[r.id]={lab:r.lab,unit:r.unit,val:val,auto:r.val,field:fk};m.pose[t.k]=pe;await put('messungen',m);toast('Übernommen: '+val+(r.unit||''))}});
+    $('#redo',ov).onclick=function(){run1(true)}}
+  run1(false)}
+
+/* ---------- Ansichten ---------- */
+async function home(){
+  freeUrls();S.view='home';
+  await load();
+  var p=S.people.find(function(x){return x.id===S.personId});
+  var h='<div class="stack"><div><span class="eyebrow">Bewegung</span><h1>Wo stehst du heute?</h1><p class="muted" style="margin-top:8px">Messen, festhalten, später vergleichen. Alle Daten bleiben auf diesem Gerät.</p></div>';
+  if(!S.people.length){
+    h+='<div class="card stack"><h3>Wer wird gemessen?</h3><label>Name<input id="newname" placeholder="z. B. Anna" autocomplete="off"></label><button class="primary full" id="addp">Person anlegen</button></div>';
+  }else{
+    h+='<div class="card stack"><label>Person<select id="psel">'+S.people.map(function(x){return'<option value="'+x.id+'"'+(x.id===S.personId?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></label>'+
+    '<div class="row"><input id="newname" placeholder="Neue Person" style="flex:1;min-width:0" autocomplete="off"><button id="addp">Anlegen</button></div></div>';
+    var ms=myMess(),drafts=S.messungen.filter(function(m){return m.personId===S.personId&&!m.fertig});
+    h+='<button class="primary full" id="neu">Neue Messung für '+esc(p.name)+'</button>';
+    if(drafts.length)h+='<button class="full" id="weiter" data-id="'+drafts[0].id+'">Entwurf vom '+dDE(drafts[0].datum)+' fortsetzen</button>';
+    h+='<div class="card"><h3>Messungen</h3>';
+    if(!ms.length)h+='<p class="muted" style="margin-top:8px">Noch keine Messung. Starte mit der ersten.</p>';
+    else{h+='<div style="margin-top:6px">'+ms.map(function(m){var n=TESTS.filter(function(t){return filled(m,t)}).length;
+      return'<div class="item" data-open="'+m.id+'"><div><b>'+dDE(m.datum)+'</b><div class="muted small">'+n+' von '+TESTS.length+' Tests</div></div><span class="muted">›</span></div>'}).join('')+'</div>';}
+    h+='</div>';
+    if(ms.length>=2)h+='<button class="full" id="vergl">Zwei Messungen vergleichen</button>';
+  }
+  h+='<div class="card"><p class="muted small"><b>Hinweis.</b> Alle Daten bleiben auf diesem Gerät. Nichts wird hochgeladen. Die Werte sind Richtwerte, keine medizinische Messung. Abweichung ±5–10° je nach Kamerawinkel und Kleidung.</p></div><div class="card stack"><h3>Backup</h3><p class="muted small">Exportiere regelmäßig. Dann geht nichts verloren, wenn der Browser aufräumt.</p><div class="row"><button id="exp" style="flex:1">Exportieren</button><button id="imp" style="flex:1">Importieren</button></div><input type="file" id="impf" accept="application/json,.json" hidden></div></div>';
+  app.innerHTML=h;
+  var sel=$('#psel');if(sel)sel.onchange=function(){S.personId=sel.value;lsSet('ist-person',S.personId);home()};
+  $('#addp').onclick=async function(){var n=$('#newname').value.trim();if(!n)return $('#newname').focus();
+    var o={id:uid(),name:n,created:Date.now()};await put('people',o);S.personId=o.id;lsSet('ist-person',o.id);home()};
+  var neu=$('#neu');if(neu)neu.onclick=async function(){var m={id:uid(),personId:S.personId,datum:today(),created:Date.now(),fertig:false,w:{},media:{}};await put('messungen',m);run(m.id,0)};
+  var wt=$('#weiter');if(wt)wt.onclick=function(){run(wt.dataset.id,0)};
+  document.querySelectorAll('[data-open]').forEach(function(e){e.onclick=function(){detail(e.dataset.open)}});
+  var v=$('#vergl');if(v)v.onclick=function(){compare()};
+  $('#exp').onclick=exportAll;
+  $('#imp').onclick=function(){$('#impf').click()};
+  $('#impf').onchange=importAll;
+}
+
+async function run(mid,idx){
+  freeUrls();S.view='run';
+  var m=await get('messungen',mid);if(!m)return home();
+  var t=TESTS[idx];
+  var h='<div class="stack"><div class="row" style="justify-content:space-between"><button class="link" id="back">‹ Übersicht</button><span class="muted small">'+(idx+1)+' / '+TESTS.length+'</span></div>'+
+  '<div class="bar"><i style="width:'+((idx+1)/TESTS.length*100)+'%"></i></div>'+
+  '<div><span class="eyebrow">'+(t.intro?'Zuerst':'Test '+idx)+'</span><h2>'+esc(t.name)+'</h2><p class="muted" style="margin-top:6px">'+esc(t.what)+'</p></div>'+
+  '<div class="stop"><b>Stopp-Regel.</b> Schmerz über 3 von 10, Stechen, Kribbeln oder „elektrisches“ Gefühl: Test sofort abbrechen. Wert notieren. Bei Bedarf Physio oder Arzt.</div>'+
+  '<div class="card stack"><ol class="steps">'+t.steps.map(function(s){return'<li>'+esc(s)+'</li>'}).join('')+'</ol>'+
+  (t.extra?'<p class="small"><b>Achtung:</b> '+esc(t.extra)+'</p>':'')+
+  (t.goal||t.cam?'<div class="row">'+(t.goal?'<span class="chip goal">Ziel: '+esc(t.goal)+'</span>':'')+(t.cam?'<span class="chip">Kamera: '+esc(t.cam)+'</span>':'')+'</div>':'')+'</div>'+
+  '<div class="card stack"><h3>Dein Wert</h3><div class="fields">'+t.fields.map(function(f){
+    var id='f_'+f.k,v=m.w[fieldKey(t,f)]||'',w=f.wide?' class="wide"':'';
+    if(f.t==='sel')return'<label'+w+'>'+esc(f.l)+'<select id="'+id+'">'+f.o.map(function(o){return'<option'+(o===v?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select></label>';
+    return'<label'+w+'>'+esc(f.l)+'<input id="'+id+'" '+(f.t==='num'?'inputmode="decimal" ':'')+'value="'+esc(v)+'" autocomplete="off"></label>'}).join('')+'</div></div>'+
+  (t.intro?'':'<div class="card stack"><h3>Video <span class="chip goal" id="vreq">Pflicht</span></h3><p class="muted small">Stelle das Handy '+esc(t.cam||'seitlich')+' auf. Tippe „Aufnehmen“, geh in Position. Nach dem Countdown läuft die Aufnahme. '+(MEAS[t.k]?'Danach misst die App den Winkel aus dem Video. Du kannst den Wert korrigieren.':(t.k==='brust'?'Dieser Test braucht eine Sicht von oben. Die App misst ihn nicht automatisch. Trage den Wert von Hand ein.':'Dieser Test wird von Hand gemessen (cm oder Stufe). Das Video bleibt Beleg. Trage den Wert ein.'))+'</p><div class="media" id="media"></div>'+
+  '<button class="primary" id="cam">Video aufnehmen</button><input type="file" id="camf" accept="video/*" capture="environment" hidden>'+
+  '<button class="link" id="gal">Video aus Galerie wählen</button><input type="file" id="galf" accept="video/*" hidden></div>')+'</div>'+
+  '<div class="nav"><div>'+(idx>0?'<button id="prev">Zurück</button>':'')+(idx<TESTS.length-1?'<button class="primary" id="next">Weiter</button>':'<button class="primary" id="fin">Messung speichern</button>')+'</div></div>';
+  app.innerHTML=h;window.scrollTo(0,0);
+  async function save(){m.datum=m.datum||today();await put('messungen',m)}
+  t.fields.forEach(function(f){var e=$('#f_'+f.k);var fn=function(){m.w[fieldKey(t,f)]=e.value;save()};e.addEventListener('input',fn);e.addEventListener('change',fn)});
+  async function drawMedia(){
+    var box=$('#media');if(!box)return;box.innerHTML='';var ids=m.media[t.k]||[];
+    for(var i=0;i<ids.length;i++){var r=await get('medien',ids[i]);if(!r)continue;
+      var f=document.createElement('figure');
+      var el=document.createElement(r.blob.type.indexOf('video')===0?'video':'img');el.src=url(r.blob);if(el.tagName==='VIDEO'){el.controls=true;el.playsInline=true;el.preload='metadata'}
+      var b=document.createElement('button');b.textContent='Löschen';b.dataset.id=ids[i];
+      b.onclick=async function(){var id=this.dataset.id;m.media[t.k]=m.media[t.k].filter(function(x){return x!==id});await del('medien',id);await save();drawMedia()};
+      f.appendChild(el);f.appendChild(b);
+      if(MEAS[t.k]){var mb=document.createElement('button');mb.className='meas';mb.textContent=(r.pose?'Ansehen':'Messen');mb.dataset.id=ids[i];mb.onclick=function(){var id=this.dataset.id;scanView(m,t,id,function(){run(mid,idx)})};f.appendChild(mb)}
+      box.appendChild(f)}
+  }
+  function gate(){var ok=t.intro||(m.media[t.k]||[]).length>0;var vr=$('#vreq');if(vr){vr.textContent=ok?'Video ok':'Pflicht';vr.className='chip'+(ok?' goal':'')}
+    var nx=$('#next'),fn=$('#fin');[nx,fn].forEach(function(b){if(!b)return;b.disabled=!ok;b.style.opacity=ok?1:.45;if(!b.dataset.l)b.dataset.l=b.textContent;b.textContent=ok?b.dataset.l:'Erst Video aufnehmen'})}
+  async function drawM(){await drawMedia();gate()}
+  drawM();
+  async function addBlob(file,name){
+    var id=uid();await put('medien',{id:id,messungId:m.id,test:t.k,blob:file,name:name||'video',created:Date.now()});
+    (m.media[t.k]=m.media[t.k]||[]).push(id);await save();toast('Video gespeichert');if(MEAS[t.k])scanView(m,t,id,function(){run(mid,idx)});else drawM()}
+  async function addFile(e){var file=e.target.files[0];if(!file)return;await addBlob(file,file.name);e.target.value=''}
+  if(!t.intro){
+  $('#cam').onclick=function(){recorder(t,addBlob,function(){$('#camf').click()})};
+  $('#gal').onclick=function(){$('#galf').click()};
+  $('#camf').onchange=addFile;$('#galf').onchange=addFile}
+  $('#back').onclick=async function(){await save();home()};
+  var pv=$('#prev');if(pv)pv.onclick=function(){run(mid,idx-1)};
+  var nx=$('#next');if(nx)nx.onclick=function(){run(mid,idx+1)};
+  var fn=$('#fin');if(fn)fn.onclick=async function(){m.fertig=true;await save();toast('Messung gespeichert');detail(m.id)};
+}
+
+/* ---------- Video-Aufnahme in der App (mit Live-Skelett) ---------- */
+function recorder(t,onDone,fallback){
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder))return fallback();
+  var cfg=MEAS[t.k];
+  var ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:#000;z-index:20;display:flex;flex-direction:column';
+  ov.innerHTML='<div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;padding-top:env(safe-area-inset-top)">'+
+   '<div class="ov" id="rbox" style="width:60%;aspect-ratio:3/4"><video id="rv" playsinline muted></video><canvas id="rcv"></canvas></div>'+
+   '<div id="rs" style="position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;text-align:center;font:600 1rem var(--sys);color:#fff;background:rgba(0,0,0,.6);border-radius:10px;padding:8px 12px"></div>'+
+   '<div id="rc" style="position:absolute;top:30%;left:0;right:0;text-align:center;font:700 7rem var(--serif);color:#fff;text-shadow:0 2px 12px #000"></div></div>'+
+   '<div style="padding:14px 18px max(14px,env(safe-area-inset-bottom));background:#111;display:flex;gap:10px;align-items:center">'+
+   '<select id="rf" style="width:auto;min-height:52px"><option value="environment">Rück</option><option value="user">Front</option></select><select id="rt" style="width:auto;min-height:52px"><option value="5">5 s</option><option value="10" selected>10 s</option><option value="15">15 s</option></select>'+
+   '<button class="primary" id="rgo" style="flex:1">Start</button><button id="rx">Abbrechen</button></div>';
+  document.body.appendChild(ov);
+  var stream=null,rec=null,chunks=[],timer=null,state='idle',closed=false,raf=0,pl=null,lastT=-1,rs=$('#rs',ov);
+  rs.textContent='Kamera startet …';
+  function close(){closed=true;cancelAnimationFrame(raf);clearInterval(timer);if(rec&&rec.state==='recording'){rec.onstop=null;rec.stop()}if(stream)stream.getTracks().forEach(function(x){x.stop()});ov.remove()}
+  $('#rx',ov).onclick=close;
+  function check(f){
+    if(!f.lm)return{ok:false,msg:'Niemand erkannt. Tritt ganz ins Bild.'};
+    var miss=[],keys={'Schultern':[11,12],'Hüfte':[23,24],'Knie':[25,26],'Füße':[27,28,31,32]};
+    for(var k in keys){if(keys[k].some(function(j){return vis(f,j)<.5||f.lm[j*3]<.02||f.lm[j*3]>.98||f.lm[j*3+1]<.02||f.lm[j*3+1]>.98}))miss.push(k)}
+    return miss.length?{ok:false,msg:'Ganzer Körper muss ins Bild. Es fehlen: '+miss.join(', ')+'. Geh weiter zurück.'}:{ok:true,msg:'Ganzer Körper im Bild ✓'+(cfg?'  ·  Kamera: '+cfg.cam:'')}}
+  var started=false;
+  function startCam(face){
+   if(stream){stream.getTracks().forEach(function(x){x.stop()});stream=null}
+   rs.textContent='Kamera startet …';
+   return navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:face},width:{ideal:1280},height:{ideal:720}},audio:false}).then(function(s){
+    stream=s;var v=$('#rv',ov),cv=$('#rcv',ov);v.srcObject=s;v.play();lastT=-1;
+    if(started){rs.textContent='Stelle dich ins Bild.';return}started=true;
+    var rbox=$('#rbox',ov),rw=0;function fit(){if(!v.videoWidth)return;var k=v.videoWidth+"x"+v.videoHeight+"/"+rbox.parentNode.clientWidth+"x"+rbox.parentNode.clientHeight;if(k===rw)return;rw=k;var sc=Math.min(rbox.parentNode.clientWidth/v.videoWidth,rbox.parentNode.clientHeight/v.videoHeight);rbox.style.width=Math.floor(v.videoWidth*sc)+"px";rbox.style.height=Math.floor(v.videoHeight*sc)+"px";rbox.style.aspectRatio="auto"}
+    if(cfg){rs.textContent='Körpererkennung lädt …';getPose().then(function(p){pl=p;rs.textContent='Stelle dich ins Bild.'}).catch(function(){rs.textContent='Ohne Skelett: Körpererkennung nicht verfügbar. Aufnahme geht trotzdem.'})}
+    else rs.textContent='Kamera: '+(t.cam||'seitlich');
+    var rows=liveRows(t.k);
+    (function loop(){if(closed)return;fit();
+      if(pl&&v.readyState>=2&&v.currentTime!==lastT&&v.videoWidth){lastT=v.currentTime;
+        try{var f=pack(pl.detectForVideo(v,tsNext()),0);drawPose(cv,v,{w:v.videoWidth,h:v.videoHeight,fps:FPS,frames:[f]},rows,0);
+          if(state!=='rec'){var c=check(f);rs.textContent=c.msg;rs.style.background=c.ok?'rgba(181,71,27,.9)':'rgba(0,0,0,.6)'}}catch(e){}}
+      raf=requestAnimationFrame(loop)})();
+    $('#rgo',ov).onclick=function(){
+      if(state==='rec'){rec.stop();return}
+      if(state!=='idle')return;state='count';var n=parseInt($('#rt',ov).value,10),c=$('#rc',ov),go=$('#rgo',ov);go.disabled=true;
+      c.textContent=n;timer=setInterval(function(){n--;if(n>0){c.textContent=n;return}clearInterval(timer);c.textContent='';
+        chunks=[];var mt=['video/webm;codecs=vp9','video/webm','video/mp4'].filter(function(x){return MediaRecorder.isTypeSupported(x)})[0];
+        rec=mt?new MediaRecorder(stream,{mimeType:mt}):new MediaRecorder(stream);
+        rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+        rec.onstop=function(){var blob=new Blob(chunks,{type:rec.mimeType||'video/webm'});close();onDone(blob,t.k+'.'+(blob.type.indexOf('mp4')>0?'mp4':'webm'))};
+        rec.start();state='rec';go.disabled=false;go.textContent='Stopp';rs.textContent='Aufnahme läuft …';rs.style.background='rgba(181,71,27,.9)'},1000)}
+   });
+  }
+  startCam('environment').catch(function(){close();fallback()});
+  $('#rf',ov).onchange=function(){if(state!=='idle'){this.value=this.dataset.v||this.value;return}this.dataset.v=this.value;startCam(this.value).catch(function(){toast('Kamera nicht verfügbar')})};
+}
+
+async function detail(mid){
+  freeUrls();S.view='detail';
+  var m=await get('messungen',mid);if(!m)return home();
+  var p=S.people.find(function(x){return x.id===m.personId});
+  var h='<div class="stack"><button class="link" id="back" style="align-self:flex-start">‹ Übersicht</button><div><span class="eyebrow">'+esc(p?p.name:'')+'</span><h2>Messung vom '+dDE(m.datum)+'</h2></div>'+
+  '<label>Datum<input type="date" id="dat" value="'+esc(m.datum)+'"></label>';
+  for(var i=0;i<TESTS.length;i++){var t=TESTS[i];if(!filled(m,t))continue;
+    h+='<div class="card stack"><div class="row" style="justify-content:space-between"><h3>'+esc(t.name)+'</h3><button class="link" data-edit="'+i+'">Ändern</button></div><table>'+
+    t.fields.map(function(f){var v=m.w[fieldKey(t,f)];return v?'<tr><th>'+esc(f.l)+'</th><td>'+esc(v)+'</td></tr>':''}).join('')+'</table>';
+    var ids=m.media[t.k]||[];if(ids.length)h+='<div class="media" data-m="'+t.k+'"></div>';
+    h+='</div>'}
+  h+='<button class="primary full" id="cont">Test hinzufügen oder ändern</button><button class="quiet full" id="delm">Messung löschen</button></div>';
+  app.innerHTML=h;window.scrollTo(0,0);
+  $('#back').onclick=home;
+  $('#dat').onchange=async function(){m.datum=this.value||today();await put('messungen',m)};
+  document.querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){run(mid,+b.dataset.edit)}});
+  $('#cont').onclick=function(){run(mid,1)};
+  var armed=false;$('#delm').onclick=async function(){if(!armed){armed=true;this.textContent='Wirklich löschen? Nochmal tippen.';return}
+    for(var k in m.media)for(var j=0;j<m.media[k].length;j++)await del('medien',m.media[k][j]);await del('messungen',m.id);home()};
+  await fillMedia(m,document);
+}
+async function fillMedia(m,root,sel){
+  var boxes=root.querySelectorAll(sel||'[data-m]');
+  for(var i=0;i<boxes.length;i++){var b=boxes[i],ids=m.media[b.dataset.m]||[];
+    for(var j=0;j<ids.length;j++){var r=await get('medien',ids[j]);if(!r)continue;
+      var el=document.createElement(r.blob.type.indexOf('video')===0?'video':'img');el.src=url(r.blob);
+      if(el.tagName==='VIDEO'){el.controls=true;el.playsInline=true;el.preload='metadata'}
+      var f=document.createElement('figure');f.appendChild(el);b.appendChild(f)}}
+}
+
+var cmpSel={a:null,b:null};
+async function compare(){
+  freeUrls();S.view='compare';await load();
+  var ms=myMess();if(ms.length<2)return home();
+  if(!ms.some(function(x){return x.id===cmpSel.a}))cmpSel.a=ms[1].id;
+  if(!ms.some(function(x){return x.id===cmpSel.b}))cmpSel.b=ms[0].id;
+  var A=ms.find(function(x){return x.id===cmpSel.a}),B=ms.find(function(x){return x.id===cmpSel.b});
+  function opts(cur){return ms.map(function(x){return'<option value="'+x.id+'"'+(x.id===cur?' selected':'')+'>'+dDE(x.datum)+'</option>'}).join('')}
+  var h='<div class="stack"><button class="link" id="back" style="align-self:flex-start">‹ Übersicht</button><div><span class="eyebrow">Vergleich</span><h2>Vorher und nachher</h2></div>'+
+  '<div class="fields"><label>Links<select id="sa">'+opts(A.id)+'</select></label><label>Rechts<select id="sb">'+opts(B.id)+'</select></label></div>';
+  TESTS.forEach(function(t){
+    if(!filled(A,t)&&!filled(B,t))return;
+    var rows=t.fields.map(function(f){var va=A.w[fieldKey(t,f)]||'',vb=B.w[fieldKey(t,f)]||'';if(!va&&!vb)return'';
+      var na=parseFloat(String(va).replace(',','.')),nb=parseFloat(String(vb).replace(',','.')),d='';
+      if(f.t==='num'&&isFinite(na)&&isFinite(nb)){var x=Math.round((nb-na)*100)/100;d=(x>0?'+':'')+x}
+      return'<tr><th>'+esc(f.l)+'</th><td>'+esc(va||'–')+'</td><td>'+esc(vb||'–')+'</td><td class="d">'+d+'</td></tr>'}).join('');
+    h+='<div class="card stack"><h3>'+esc(t.name)+'</h3>'+(rows?'<table><tr><th></th><th>'+dDE(A.datum).slice(0,6)+'</th><th>'+dDE(B.datum).slice(0,6)+'</th><th>Δ</th></tr>'+rows+'</table>':'');
+    var pcOK=A.pose&&A.pose[t.k]&&B.pose&&B.pose[t.k]&&MEAS[t.k];
+    if(pcOK)h+='<div class="pc" data-pc="'+t.k+'"></div>';
+    else if((A.media[t.k]||[]).length||(B.media[t.k]||[]).length)h+='<div class="cmp"><div class="media" data-a="'+t.k+'"></div><div class="media" data-b="'+t.k+'"></div></div>';
+    h+='</div>'});
+  h+='</div>';
+  app.innerHTML=h;window.scrollTo(0,0);
+  $('#back').onclick=home;
+  document.querySelectorAll('.cmp').forEach(function(c){var b=document.createElement('button');b.textContent='Beide abspielen';b.className='quiet';
+    b.onclick=function(){c.querySelectorAll('video').forEach(function(v){v.currentTime=0;v.play()})};c.after(b)});
+  $('#sa').onchange=function(){cmpSel.a=this.value;compare()};$('#sb').onchange=function(){cmpSel.b=this.value;compare()};
+  async function fillSide(M,attr){var boxes=app.querySelectorAll('['+attr+']');
+    for(var i=0;i<boxes.length;i++){var b=boxes[i],ids=M.media[b.getAttribute(attr)]||[];
+      for(var j=0;j<ids.length;j++){var r=await get('medien',ids[j]);if(!r)continue;
+        var el=document.createElement(r.blob.type.indexOf('video')===0?'video':'img');el.src=url(r.blob);
+        if(el.tagName==='VIDEO'){el.controls=true;el.playsInline=true;el.preload='metadata'}
+        var f=document.createElement('figure');f.appendChild(el);b.appendChild(f)}}}
+  await fillSide(A,'data-a');await fillSide(B,'data-b');
+  await fillPc(A,B);
+}
+
+async function fillPc(A,B){
+  var boxes=app.querySelectorAll('[data-pc]');
+  for(var i=0;i<boxes.length;i++){var bx=boxes[i],k=bx.dataset.pc,pa=A.pose[k],pb=B.pose[k];
+    var ra=await get('medien',pa.mid),rb=await get('medien',pb.mid);
+    if(!ra||!rb||!ra.pose||!rb.pose){bx.remove();continue}
+    var g=document.createElement('div');g.className='pgrid';bx.appendChild(g);
+    var ha=document.createElement('div'),hb=document.createElement('div');g.appendChild(ha);g.appendChild(hb);
+    var pA=overlayPlayer(ha,ra.blob,ra.pose,k),pB=overlayPlayer(hb,rb.blob,rb.pose,k);
+    var da=ra.pose.dur,db=rb.pose.dur,mx=Math.max(da,db);
+    var ctl=document.createElement('div');ctl.className='row';ctl.innerHTML='<button class="primary" data-pp style="min-width:110px">▶ Synchron</button><input type="range" min="0" max="1000" value="0" style="flex:1;min-height:44px">';
+    bx.appendChild(ctl);var btn=ctl.querySelector('button'),sl=ctl.querySelector('input');
+    function seek(p){pA.v.currentTime=p*da;pB.v.currentTime=p*db}
+    btn.onclick=function(){var play=pA.v.paused;[pA,pB].forEach(function(p){p.v.pause()});
+      if(play){pA.v.playbackRate=Math.max(.25,Math.min(4,da/mx));pB.v.playbackRate=Math.max(.25,Math.min(4,db/mx));if(pA.v.ended)pA.v.currentTime=0;if(pB.v.ended)pB.v.currentTime=0;pA.v.play();pB.v.play();btn.textContent='❚❚ Pause'}else btn.textContent='▶ Synchron'};
+    sl.oninput=function(){[pA,pB].forEach(function(p){p.v.pause()});btn.textContent='▶ Synchron';seek(sl.value/1000)};
+    pA.v.addEventListener('timeupdate',function(){if(!pA.v.paused&&da)sl.value=Math.round(pA.v.currentTime/da*1000)});
+    var ids=Object.keys(pa.rows);Object.keys(pb.rows).forEach(function(x){if(ids.indexOf(x)<0)ids.push(x)});
+    var tb='<table><tr><th></th><th>'+dDE(A.datum).slice(0,6)+'</th><th>'+dDE(B.datum).slice(0,6)+'</th><th>Δ</th></tr>';
+    ids.forEach(function(id){var x=pa.rows[id],y=pb.rows[id],lab=(x||y).lab,un=(x||y).unit||'',va=x?x.val:'',vb=y?y.val:'';
+      var na=parseFloat(String(va).replace(',','.')),nb=parseFloat(String(vb).replace(',','.')),d='';
+      if(isFinite(na)&&isFinite(nb)){var z=Math.round((nb-na)*10)/10;d=(z>0?'+':'')+String(z).replace('.',',')+un}
+      tb+='<tr><th>'+esc(lab)+'</th><td>'+esc(va===''?'–':String(va).replace('.',',')+un)+'</td><td>'+esc(vb===''?'–':String(vb).replace('.',',')+un)+'</td><td class="d" style="color:var(--accent);font-size:1.3rem">'+esc(d)+'</td></tr>'});
+    var tbl=document.createElement('div');tbl.innerHTML=tb+'</table><p class="muted small" style="margin-top:6px">Beide Videos laufen gleich lang. Richtwerte ±5–10°, nicht medizinisch.</p>';bx.appendChild(tbl)}
+}
+
+/* ---------- Export / Import ---------- */
+function blobToData(b){return new Promise(function(res){var r=new FileReader();r.onload=function(){res(r.result)};r.readAsDataURL(b)})}
+async function exportAll(){
+  toast('Export wird gebaut …');
+  var medien=await all('medien'),out=[];
+  for(var i=0;i<medien.length;i++){var m=medien[i];out.push({id:m.id,messungId:m.messungId,test:m.test,name:m.name,created:m.created,pose:m.pose,type:m.blob.type,data:await blobToData(m.blob)})}
+  var data={app:'ist-zustand',version:1,exportiert:new Date().toISOString(),people:await all('people'),messungen:await all('messungen'),medien:out};
+  var b=new Blob([JSON.stringify(data)],{type:'application/json'});
+  var fn='bewegung-backup-'+today()+'.json';
+  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;
+  document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);toast('Backup erstellt');
+}
+async function importAll(e){
+  var f=e.target.files[0];if(!f)return;
+  try{var d=JSON.parse(await f.text());if(d.app!=='ist-zustand')throw 0;
+    for(var i=0;i<d.people.length;i++)await put('people',d.people[i]);
+    for(i=0;i<d.messungen.length;i++)await put('messungen',d.messungen[i]);
+    for(i=0;i<d.medien.length;i++){var m=d.medien[i],blob=await (await fetch(m.data)).blob();
+      await put('medien',{id:m.id,messungId:m.messungId,test:m.test,name:m.name,created:m.created,pose:m.pose,blob:blob})}
+    toast('Backup geladen');
+  }catch(err){toast('Datei passt nicht')}
+  e.target.value='';home();
+}
+
+openDB().then(home);
+if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+})();
+</script>
+</body>
+</html>
