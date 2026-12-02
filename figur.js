@@ -66,9 +66,9 @@ var DEMO={
   {p:ext(STAND,{sfL:170,sfR:170,saL:0,saR:0,efL:0,efR:0,srL:-90,srR:-90}),c:'Arme hoch, bis der untere Rücken die Wand verlässt.'},
   {p:{tf:22,nf:50,hfL:150,hfR:150,kfL:122,kfR:122,haL:8,haR:8,sfL:75,sfR:75,saL:0,saR:0,efL:0,efR:0,srL:-90,srR:-90},c:'B: Auf den Boden setzen, Gesäß am Boden. Knie hoch, Füße flach. Rücken rund, Stirn auf die Knie, Stab vor den Schienbeinen.',nowall:1},
   {p:{tf:22,nf:50,hfL:150,hfR:150,kfL:122,kfR:122,haL:6,haR:6,sfL:155,sfR:155,saL:0,saR:0,efL:0,efR:0,srL:-90,srR:-90},c:'Arme gestreckt nach vorn oben heben. Stirn bleibt auf den Knien. Löst sie sich: Grenze, dort stoppen.',nowall:1}]},
- brust:{view:180,vp:55,hl:['armL','armR'],bench:1,keys:[
-  {p:ext(BANK,{saL:95,saR:95,efL:0,efR:0,srL:-90,srR:-90}),c:'Auf eine Kiste setzen. Arme seitlich auf Ohrhöhe, Daumen nach hinten.'},
-  {p:ext(BANK,{saL:95,saR:95,shL:45,shR:45,efL:0,efR:0,srL:-90,srR:-90}),c:'Helfer zieht die Daumen nach hinten. Von oben messen. Ziel: 45° hinter der Körperlinie.'}]},
+ brust:{view:60,vp:30,hl:['armL','armR'],cot:1,keys:[
+  {p:{pitch:-90,hfL:45,hfR:45,kfL:100,kfR:100,haL:8,haR:8,saL:90,saR:90,efL:0,efR:0,srL:-90,srR:-90},c:'Rücklings auf eine schmale Bank. Leichte Gewichte, Arme seitlich auf Schulterhöhe.'},
+  {p:{pitch:-90,hfL:45,hfR:45,kfL:100,kfR:100,haL:8,haR:8,saL:90,saR:90,shL:40,shR:40,efL:0,efR:0,srL:-90,srR:-90},c:'Arme langsam sinken lassen bis zur Grenze. Ziel: 45° unter der Körperlinie.'}]},
  aussenrot:{view:20,hl:['armR'],sides:'R',keys:[
   {p:{tf:3,hfR:135,kfR:110,hyR:10,hfL:80,hyL:50,kfL:130,hrL:-80,sfR:68,saR:-12,efR:110,srR:0,saL:15,sfL:25,efL:30},c:'Auf den Boden setzen. Ein Knie aufstellen, das andere Bein liegt. Ellbogen aufs Knie, Unterarm senkrecht.'},
   {p:{tf:3,hfR:135,kfR:110,hyR:10,hfL:80,hyL:50,kfL:130,hrL:-80,sfR:68,saR:-12,efR:110,srR:-45,saL:15,sfL:25,efL:30},c:'Unterarm nach hinten drehen. Ellbogen bleibt liegen. Von vorn messen.'}]},
@@ -97,12 +97,12 @@ var DEMO={
   {p:ext(STAND,{hfL:80,hfR:-75,afL:-10,afR:50,saL:28,saR:28,efL:5,efR:5}),c:'Langsam nach unten. Hände stützen. Abstand Becken zum Boden messen.'}]},
  nerv:{view:90,hl:['legL'],box:{at:1},sides:'L',keys:(function(){
   var b=ext(STAND,{hfL:80}),s=[];
-  function k(p,c){b=ext(b,p);s.push({p:b,c:c})}
-  k({hfL:112,kfL:62},'Ferse auf eine Kiste zwischen Knie- und Hüfthöhe.');
+  function k(p,c,v){b=ext(b,p);s.push({p:b,c:c,v:v})}
+  k({hfL:112,kfL:62,afL:20},'Ferse auf eine Kiste zwischen Knie- und Hüfthöhe.');
   k({hfL:80,kfL:0},'Knie strecken.');
-  k({afL:-25},'Fuß und Zehen zu dir ziehen.');
-  k({haL:-10},'Bein leicht vor das Standbein führen.');
-  k({hrL:25},'Bein nach innen drehen.');
+  k({afL:-35},'Fuß und Zehen zu dir ziehen.');
+  k({haL:-14},'Bein leicht vor das Standbein führen.',40);
+  k({hrL:35},'Bein nach innen drehen. Zehen kippen zur Mitte.',40);
   k({tf:25,sfL:20,sfR:20},'Hüfte nach vorn kippen.');
   k({tf:42,sfL:30,sfR:30},'Unteren Rücken rund machen.');
   k({tf:58,sfL:40,sfR:40},'Oberen Rücken rund machen.');
@@ -151,7 +151,7 @@ function mount(host,k,opt){
     K.forEach(function(x){var J=joints(x.p);for(var j in J)for(var i=0;i<3;i++){bb[i]=Math.min(bb[i],J[j][i]);bb[i+3]=Math.max(bb[i+3],J[j][i])}
       if(d.box&&x.i===d.box.at&&!boxes[x.side||'L']){var a=J['an'+(x.side||'L')];boxes[x.side||'L']=[a[0],Math.max(.05,a[1]-.045),a[2]]}});
     tgt=[(bb[0]+bb[3])/2,(bb[1]+bb[4])/2,(bb[2]+bb[5])/2];rad=Math.max(.55,Math.hypot(bb[3]-bb[0],bb[4]-bb[1],bb[5]-bb[2])/2+.08)}
-  var cam={yaw:(d.view||0)*D,pitch:(d.vp||12)*D},drag=null,moved=false,stopAt=null,cur=-1,lastSide=null,vbase=d.view||0,paused=false,t0=performance.now(),raf=0,alive=true,lastCap=-1,capEl=opt.caption||null;
+  var cam={yaw:(d.view||0)*D,pitch:(d.vp||12)*D},drag=null,moved=false,chosen=false,stopAt=null,cur=-1,lastSide=null,vbase=d.view||0,paused=false,t0=performance.now(),raf=0,alive=true,lastCap=-1,capEl=opt.caption||null;
   var MOVE=1.3,HOLD=1.6,per=MOVE+HOLD,total=K.length*per;
   cv.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY,yaw:cam.yaw,pitch:cam.pitch};moved=true;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
   cv.addEventListener('pointermove',function(e){if(!drag)return;cam.yaw=drag.yaw+(e.clientX-drag.x)*.012;cam.pitch=Math.max(-.2,Math.min(1.3,drag.pitch+(e.clientY-drag.y)*.008))});
@@ -174,6 +174,8 @@ function mount(host,k,opt){
     var time=Math.max(0,(now-t0)/1000);
     if(stopAt!==null&&!paused&&time>=stopAt){paused=stopAt*1000;t0=now-paused;time=stopAt;stopAt=null;if(opt.onstate)opt.onstate(false)}
     var st=poseAt(time),J=joints(st.p),solid=mode==='ready';
+    /* Stufen mit eigener Kamera (v), damit seitliche Bewegungen sichtbar sind */
+    if(!moved){var kv=chosen?undefined:K[st.i].v,want=(d.sides&&st.side!==d.sides?-1:1)*(kv!==undefined?kv:vbase)*D;cam.yaw+=(want-cam.yaw)*.12}
     if(capEl&&st.i!==lastCap){lastCap=st.i;capEl.textContent=label(K[st.i])}
     /* Seitenwechsel: Kamera spiegeln, solange niemand selbst gedreht hat */
     if(d.sides&&!moved&&st.side!==lastSide){if(lastSide!==null||st.side!==d.sides)cam.yaw=(st.side===d.sides?1:-1)*vbase*D;lastSide=st.side}
@@ -227,6 +229,7 @@ function mount(host,k,opt){
     var bx=boxes[st.side];if(bx)box(bx[0]-.13,bx[0]+.13,0,bx[1],bx[2]-.13,bx[2]+.1);
     if(d.blocks)[J.haL,J.haR].forEach(function(p){if(p[1]>.06)box(p[0]-.05,p[0]+.05,0,p[1]-.02,p[2]-.08,p[2]+.08)});
     if(d.bench)box(-.2,.2,0,Math.max(.05,J.pel[1]-.085),-.2,.1);
+    if(d.cot)box(-.09,.09,0,Math.max(.05,J.pel[1]-.07),J.head[2]-.05,J.pel[2]+.08);
     if(d.stick){/* Stab liegt in der Faust: durch den Griffpunkt, entlang der Knöchellinie */
       var h1=J.gpL||J.haL,h2=J.gpR||J.haR,e1,e2;
       if(d.stick==='both'){e1=add(h1,[(h1[0]-h2[0])*.25,(h1[1]-h2[1])*.25,(h1[2]-h2[2])*.25]);e2=add(h2,[(h2[0]-h1[0])*.25,(h2[1]-h1[1])*.25,(h2[2]-h1[2])*.25])}
@@ -239,7 +242,7 @@ function mount(host,k,opt){
     c.drawImage(img,0,0,w,h)}
   raf=requestAnimationFrame(frame);
   return{
-    view:function(deg){vbase=deg;moved=false;cam.yaw=(d.sides&&lastSide&&lastSide!==d.sides?-1:1)*deg*D;cam.pitch=(d.vp||12)*D},
+    view:function(deg){vbase=deg;moved=false;chosen=true;cam.yaw=(d.sides&&lastSide&&lastSide!==d.sides?-1:1)*deg*D;cam.pitch=(d.vp||12)*D},
     toggle:function(){stopAt=null;cur=-1;if(paused){t0=performance.now()-paused;paused=false}else{paused=performance.now()-t0}return!paused},
     hold:function(i){stopAt=null;cur=i;paused=Math.max(1,(i*per+.2)*1000)},
     /* Eine Stufe vor (mit Bewegung) oder zurück (direkt). Hält danach an. Gibt die Stufe zurück. */
