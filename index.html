@@ -255,15 +255,26 @@ function cmScale(F,H){var r=[];F.forEach(function(f){if(!f.lm)return;SEGR.forEac
 function floorY(f){var y=NaN,n=0;[27,28,29,30,31,32].forEach(function(j){if(vis(f,j)>.5){n++;var v=f.w[j*3+1];if(!(v<=y))y=v}});return n>=2?y:NaN}
 function wy(f,j){return f.w[j*3+1]}
 /* fn(f,k,H) liefert cm oder NaN. Zählt: kleinster geglätteter Wert. */
-function cmRow(id,lab,fk,fn,extraHints){return{id:id,lab:lab,unit:'cm',side:'best',f:[fk],custom:function(F,ctx){
+function cmRow(id,lab,fk,fn,extraHints,win){return{id:id,lab:lab,unit:'cm',side:'best',f:[fk],custom:function(F,ctx){
   var H=ctx.H,k=cmScale(F,H);if(k!==k)return{val:NaN,hints:['Arme und Beine nicht deutlich genug im Bild. Die App braucht sie als Maßstab.']};
-  var ser=medianSm(F.map(function(f){return f.lm?fn(f,k,H):NaN})),bi=-1;
+  if(fn.px){ctx.px=pxScale(F,k,ctx);if(ctx.px!==ctx.px)return{val:NaN,hints:['Schultern und Hüfte nicht deutlich im Bild. Die App braucht sie als Maßstab.']}}
+  var ser=medianSm(F.map(function(f){return f.lm?fn(f,k,H,ctx):NaN}),win),bi=-1;
   ser.forEach(function(v,i){if(v===v&&(bi<0||v<ser[bi]))bi=i});
   if(bi<0)return{val:NaN};
   return{val:Math.max(0,Math.round(ser[bi])),t:bi,hints:extraHints||[],sub:'Maßstab: deine Größe '+H+' cm'+(ctx.Hdef?' (Standard, trag deine Größe ein)':'')+'. Richtwert ±3–5 cm.'}}}}
 function dist3(f,a,b){var A=W(f,a),B=W(f,b);return Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])}
-function fingers(topSide){return function(f,k){if(Math.min(vis(f,19),vis(f,20))<.3)return NaN;
-  var rTop=f.lm[16*3+1]<f.lm[15*3+1];if((topSide==='R')!==rTop)return NaN;var d=dist3(f,19,20)*k-2;return d<1?0:d}}
+/* cm pro Bildpunkt: Rumpf (Schulter-Mitte bis Hüft-Mitte) im Bild gegen denselben Rumpf in 3D. Von hinten liegt der Rumpf flach zur Kamera. */
+function pxScale(F,k,ctx){var w=ctx.w||640,h=ctx.h||480,r=[];F.forEach(function(f){if(!f.lm||Math.min(vis(f,11),vis(f,12),vis(f,23),vis(f,24))<.5)return;
+  function d(arr,i,sx){return((arr[11*3+i]+arr[12*3+i])-(arr[23*3+i]+arr[24*3+i]))/2*sx}
+  var p=Math.hypot(d(f.lm,0,w),d(f.lm,1,h)),q=Math.hypot(d(f.w,0,1),d(f.w,1,1),d(f.w,2,1));if(p>20&&q>.05)r.push(k*q/p)});
+  if(r.length<3)return NaN;r.sort(function(a,b){return a-b});return r[r.length>>1]}
+/* Rückenkratz: Abstand im Bild (2D), nicht in 3D. Von hinten schätzt das Modell die Tiefe der Hände schlecht,
+   die Hände wirken dann 10–15 cm getrennt, obwohl sie sich berühren. Kleinster Abstand Zeigefinger/kleiner Finger links zu rechts. */
+function fingers(topSide){var fn=function(f,k,H,ctx){var w=ctx.w||640,h=ctx.h||480;
+  var rTop=f.lm[16*3+1]<f.lm[15*3+1];if((topSide==='R')!==rTop)return NaN;
+  var d=1e9;[17,19].forEach(function(a){[18,20].forEach(function(b){if(Math.min(vis(f,a),vis(f,b))<.3)return;
+    d=Math.min(d,Math.hypot((f.lm[a*3]-f.lm[b*3])*w,(f.lm[a*3+1]-f.lm[b*3+1])*h))})});
+  if(d>=1e9)return NaN;d=d*ctx.px-1.5;return d<2?0:d};fn.px=true;return fn}
 function kneeFloor(S){return function(f,k,H){var fl=floorY(f);if(fl!==fl||vis(f,S.kn)<.5)return NaN;return(fl-wy(f,S.kn))*k-.025*H}}
 function spagat(front){return function(f,k,H){var fl=floorY(f);if(fl!==fl||Math.min(vis(f,23),vis(f,24),vis(f,0))<.4)return NaN;
   var hx=(f.w[23*3]+f.w[24*3])/2,nose=f.w[0]-hx,lf=f.w[27*3]-hx,rf=f.w[28*3]-hx;
@@ -274,8 +285,8 @@ function headFloor(f,k,H){var fl=floorY(f);if(fl!==fl)return NaN;var lo=-9;for(v
   if(lo<-5)return NaN;return(fl-lo)*k-.02*H}
 var MEAS={
  rueckenkratz:{cam:'von hinten',meas:'Abstand der Mittelfinger in cm, Maßstab aus deiner Größe. Zählt: kleinster Abstand. Beide Seiten in einem Video oder zwei.',rows:[
-  cmRow('r','Rechts oben','r',fingers('R'),['Hände müssen von hinten gut sichtbar sein. Überlappen misst die App als 0. Dann Minus-Wert von Hand eintragen.']),
-  cmRow('l','Links oben','l',fingers('L'))]},
+  cmRow('r','Rechts oben','r',fingers('R'),['Hände müssen von hinten gut sichtbar sein. Überlappen misst die App als 0. Dann Minus-Wert von Hand eintragen.'],1),
+  cmRow('l','Links oben','l',fingers('L'),null,1)]},
  schneider:{cam:'von vorn',meas:'Höhe der Knie über dem Boden in cm, Maßstab aus deiner Größe. Zählt: tiefster Punkt.',rows:[
   cmRow('l','Knie links','l',kneeFloor(SIDE.L)),cmRow('r','Knie rechts','r',kneeFloor(SIDE.R))]},
  graetsche:{cam:'Seite',meas:'Abstand Stirn zum Boden in cm, Maßstab aus deiner Größe. Zählt: tiefster Punkt.',rows:[cmRow('cm','Stirn–Boden','cm',headFloor)]},
@@ -312,8 +323,8 @@ var MEAS={
     return{val:hold,t:bs,hints:hints,extraVal:best?fersen:'',sub:best?'Fersen '+(fersen==='ja'?'bleiben unten':'heben ab'):''}}},
   {id:'k',lab:'Tiefster Kniewinkel',side:'avg',agg:'min',f:[],fn:function(f,S){return ang3(f,S.hip,S.kn,S.an)},pts:function(S){return[S.hip,S.kn,S.an]},at:function(S){return S.kn},hints:[]}]}
 };
-function medianSm(a){return a.map(function(_,i){var w=[];for(var j=i-2;j<=i+2;j++)if(a[j]===a[j]&&a[j]!==undefined)w.push(a[j]);
-  if(w.length<3)return NaN;w.sort(function(x,y){return x-y});return w[w.length>>1]})}
+function medianSm(a,win){win=win||2;return a.map(function(_,i){var w=[];for(var j=i-win;j<=i+win;j++)if(a[j]===a[j]&&a[j]!==undefined)w.push(a[j]);
+  if(w.length<Math.min(3,win+1))return NaN;w.sort(function(x,y){return x-y});return w[w.length>>1]})}
 function calcRows(F,k,ctx){ctx=ctx||{H:175,Hdef:true};
   var cfg=MEAS[k];if(!cfg)return[];
   return cfg.rows.map(function(row){
@@ -399,7 +410,7 @@ async function scanView(m,t,mid,done){
       catch(e){shell('<div class="stop"><b>Auswertung nicht möglich.</b> '+esc(e&&e.message||e)+'<br>Trage den Wert von Hand ein.</div>');return}}
     show()}
   function show(){
-    var S=rec.pose,F=S.frames,det=F.filter(function(f){return f.lm}).length,rows=calcRows(F,t.k,ctx);
+    var S=rec.pose,F=S.frames,det=F.filter(function(f){return f.lm}).length,rows=calcRows(F,t.k,Object.assign({w:S.w,h:S.h},ctx));
     var prev=(m.pose&&m.pose[t.k]&&m.pose[t.k].mid===mid)?m.pose[t.k].rows:{};
     /* Automatisch eintragen: jeder erkannte Wert geht sofort ins Feld. Korrektur bleibt möglich. */
     var nAuto=0;
