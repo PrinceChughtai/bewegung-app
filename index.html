@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#F4F1EA">
+<meta name="theme-color" content="#F2F5F1">
 <title>Bewegung</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -13,31 +13,32 @@
 <meta name="apple-mobile-web-app-title" content="Bewegung">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
-:root{--bg:#F4F1EA;--card:#FFFFFF;--ink:#1B1B19;--muted:#6B675E;--line:#DDD8CC;--accent:#B5471B;--accent-soft:#F6E3D9;
-  --sys:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--serif:Georgia,"Iowan Old Style","Times New Roman",serif}
-@media (prefers-color-scheme:dark){:root{--bg:#161614;--card:#201F1C;--ink:#EDEAE2;--muted:#9A968B;--line:#35332E;--accent:#E0764A;--accent-soft:#3A2418;color-scheme:dark}}
+:root{--bg:#F2F5F1;--card:#FFFFFF;--ink:#14231F;--muted:#47564F;--line:#D3DED6;--accent:#17503F;--on-accent:#FFFFFF;--accent-soft:#DCE9E1;--warn:#FCEBC0;--mark:#B86E00;
+  --hi:#B5471B;
+  --sys:"Atkinson Hyperlegible Next",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--serif:var(--sys)}
+@media (prefers-color-scheme:dark){:root{--bg:#101A16;--card:#1A2722;--ink:#EEF4EF;--muted:#AEBFB5;--line:#31443B;--accent:#8FD0B4;--on-accent:#0D1F18;--accent-soft:#223A30;--warn:#4A3A10;--mark:#F5C451;color-scheme:dark}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--sys);padding:0 max(18px,env(safe-area-inset-right)) 96px max(18px,env(safe-area-inset-left))}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.5 var(--sys);padding:0 max(18px,env(safe-area-inset-right)) 96px max(18px,env(safe-area-inset-left))}
 #app{max-width:560px;margin:0 auto;padding-top:max(20px,env(safe-area-inset-top))}
-h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;line-height:1.15;letter-spacing:-.01em}
-h1{font-size:2rem}h2{font-size:1.6rem}h3{font-size:1.2rem}
+h1,h2,h3{font-family:var(--serif);font-weight:800;text-wrap:balance;margin:0;line-height:1.15;letter-spacing:-.01em}
+h1{font-size:2.15rem}h2{font-size:1.6rem}h3{font-size:1.2rem}
 p{margin:0}
 .muted{color:var(--muted)}.small{font-size:.9rem}
-.eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.eyebrow{font-size:1rem;color:var(--accent);font-weight:800}
 .stack{display:flex;flex-direction:column;gap:16px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-button,.btn{font:600 1.05rem var(--sys);min-height:52px;padding:0 20px;border-radius:12px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.card{background:var(--card);border:0;border-radius:20px;padding:20px}
+button,.btn{font:600 1.08rem var(--sys);min-height:60px;padding:0 20px;border-radius:18px;border:2px solid var(--accent);background:var(--card);color:var(--accent);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:800;min-height:68px}
 button.full{width:100%}
 button.quiet{border-color:var(--line);color:var(--muted)}
 button.link{border:0;background:none;min-height:44px;padding:0 4px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:4px solid var(--mark);outline-offset:2px}
 input,select,textarea{font:inherit;width:100%;min-height:52px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
 label{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--muted);font-weight:600;letter-spacing:.02em}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .fields .wide{grid-column:1/-1}
-.stop{background:var(--accent-soft);border:1.5px solid var(--accent);border-radius:12px;padding:14px 16px}
+.stop{background:var(--warn);border-radius:16px;padding:14px 16px}
 .stop b{color:var(--accent)}
 ol.steps{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
 .chip{display:inline-block;font-size:.82rem;font-weight:600;padding:6px 10px;border-radius:999px;background:var(--bg);color:var(--muted);border:1px solid var(--line)}
@@ -55,14 +56,14 @@ ol.steps{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px}
 .nav>div{max-width:560px;margin:0 auto;display:flex;gap:10px}.nav button{flex:1}
 table{width:100%;border-collapse:collapse;font-size:.95rem}
 th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+th{font-size:.9rem;color:var(--muted)}
 td.d{font-weight:700}
 .cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cmp .media{grid-template-columns:1fr}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:100px;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:600;z-index:9}
 .big{font:600 5rem/1 var(--serif);color:var(--accent);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .big small{font-size:1.6rem;color:var(--muted);margin-left:4px}
-.hint{background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;font-size:.95rem}
+.hint{background:var(--warn);border-radius:12px;padding:10px 12px;font-size:.95rem}
 .scan{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 40px max(18px,env(safe-area-inset-left))}
 .scanin{max-width:560px;margin:0 auto}
 input[type=range]{accent-color:var(--accent);padding:0}
@@ -70,13 +71,14 @@ input[type=range]{accent-color:var(--accent);padding:0}
 .ov video,.ov canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ov video{object-fit:contain}
 .ov canvas{pointer-events:none}
-.media button.meas{left:6px;right:auto;background:var(--accent);color:#fff}
+.media button.meas{left:6px;right:auto;background:var(--accent);color:var(--on-accent)}
 .pc{display:flex;flex-direction:column;gap:10px}
 .pgrid{align-items:start;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .fig{height:300px;border-radius:12px;background:var(--bg);overflow:hidden}
 .figcap{font-weight:600;min-height:3em}
 .views{display:flex;gap:6px}.views button{min-height:40px;padding:0 12px;font-size:.9rem;flex:1}
 .pip{position:absolute;right:10px;bottom:10px;width:34%;max-width:170px;aspect-ratio:3/4;background:rgba(244,241,234,.92);border-radius:10px;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.top b{color:var(--accent)}.top button{min-height:48px;padding:0 14px;font-size:.95rem}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -506,30 +508,40 @@ async function scanView(m,t,mid,done){
   run1(false)}
 
 /* ---------- Ansichten ---------- */
+function big(){return lsGet('gross')==='1'}
+function applySize(){app.style.zoom=big()?'1.18':''}
+applySize();
 async function home(){
   freeUrls();S.view='home';
   await load();
   var p=S.people.find(function(x){return x.id===S.personId});
-  var h='<div class="stack"><div><span class="eyebrow">Bewegung</span><h1>Wo stehst du heute?</h1><p class="muted" style="margin-top:8px">Messen, festhalten, später vergleichen. Alle Daten bleiben auf diesem Gerät.</p></div>';
+  var h='<div class="stack"><div class="top"><b>Bewegung</b><button id="size">'+(big()?'Schrift kleiner':'Schrift größer')+'</button></div>';
+  var day=1+Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5)%(TESTS.length-1),dt=TESTS[day];
+  if(!S.people.length)h+='<div><h1>Wo stehst du heute?</h1><p class="muted" style="margin-top:8px">Messen, festhalten, später vergleichen.</p></div>';
+  else h+='<h1>Heute eine Übung: '+esc(dt.name)+'</h1>'+(window.Figur&&Figur.has(dt.k)?'<div class="card"><div class="fig" id="dayfig"></div></div>':'')+'<p>'+esc(dt.what)+'</p><button class="primary full" id="daily">Übung ansehen</button>';
   if(!S.people.length){
     h+='<div class="card stack"><h3>Wer wird gemessen?</h3><div class="fields"><label>Name<input id="newname" placeholder="z. B. Anna" autocomplete="off"></label><label>Größe (cm)<input id="newcm" inputmode="numeric" placeholder="z. B. 178" autocomplete="off"></label></div><p class="muted small">Die Größe ist der Maßstab. Damit misst die App Abstände in cm aus dem Video.</p><button class="primary full" id="addp">Person anlegen</button></div>';
   }else{
-    h+='<div class="card stack"><label>Person<select id="psel">'+S.people.map(function(x){return'<option value="'+x.id+'"'+(x.id===S.personId?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></label>'+
-    '<label>Größe von '+esc(p.name)+' (cm)<input id="pcm" inputmode="numeric" value="'+esc(p.cm||'')+'" placeholder="für Messung in cm" autocomplete="off"></label>'+
-    (p.cm?'':'<div class="hint">Trag die Größe ein. Ohne Größe rechnet die App mit 175 cm.</div>')+
-    '<div class="row"><input id="newname" placeholder="Neue Person" style="flex:1;min-width:0" autocomplete="off"><input id="newcm" inputmode="numeric" placeholder="cm" style="width:5.5em" autocomplete="off"><button id="addp">Anlegen</button></div></div>';
     var ms=myMess(),drafts=S.messungen.filter(function(m){return m.personId===S.personId&&!m.fertig});
-    h+='<button class="primary full" id="neu">Neue Messung für '+esc(p.name)+'</button>';
+    h+='<button class="full" id="neu">Alle Tests: neue Messung für '+esc(p.name)+'</button>';
     if(drafts.length)h+='<button class="full" id="weiter" data-id="'+drafts[0].id+'">Entwurf vom '+dDE(drafts[0].datum)+' fortsetzen</button>';
-    h+='<div class="card"><h3>Messungen</h3>';
+    h+='<div class="card"><h3>Dein Weg</h3>';
     if(!ms.length)h+='<p class="muted" style="margin-top:8px">Noch keine Messung. Starte mit der ersten.</p>';
     else{h+='<div style="margin-top:6px">'+ms.map(function(m){var n=TESTS.filter(function(t){return filled(m,t)}).length;
       return'<div class="item" data-open="'+m.id+'"><div><b>'+dDE(m.datum)+'</b><div class="muted small">'+n+' von '+TESTS.length+' Tests</div></div><span class="muted">›</span></div>'}).join('')+'</div>';}
     h+='</div>';
     if(ms.length>=2)h+='<button class="full" id="vergl">Zwei Messungen vergleichen</button>';
+    h+='<div class="card stack"><label>Person<select id="psel">'+S.people.map(function(x){return'<option value="'+x.id+'"'+(x.id===S.personId?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select></label>'+
+    '<label>Größe von '+esc(p.name)+' (cm)<input id="pcm" inputmode="numeric" value="'+esc(p.cm||'')+'" placeholder="für Messung in cm" autocomplete="off"></label>'+
+    (p.cm?'':'<div class="hint">Trag die Größe ein. Ohne Größe rechnet die App mit 175 cm.</div>')+
+    '<div class="row"><input id="newname" placeholder="Neue Person" style="flex:1;min-width:0" autocomplete="off"><input id="newcm" inputmode="numeric" placeholder="cm" style="width:5.5em" autocomplete="off"><button id="addp">Anlegen</button></div></div>';
   }
   h+='<div class="card"><p class="muted small"><b>Hinweis.</b> Alle Daten bleiben auf diesem Gerät. Nichts wird hochgeladen. Die Werte sind Richtwerte, keine medizinische Messung. Abweichung ±5–10° je nach Kamerawinkel und Kleidung.</p></div><div class="card stack"><h3>Backup</h3><p class="muted small">Exportiere regelmäßig. Dann geht nichts verloren, wenn der Browser aufräumt.</p><div class="row"><button id="exp" style="flex:1">Exportieren</button><button id="imp" style="flex:1">Importieren</button></div><input type="file" id="impf" accept="application/json,.json" hidden></div></div>';
   app.innerHTML=h;
+  $('#size').onclick=function(){lsSet('gross',big()?'':'1');applySize();this.textContent=big()?'Schrift kleiner':'Schrift größer'};
+  if($('#dayfig'))Figur.mount($('#dayfig'),dt.k,{});
+  var dl=$('#daily');if(dl)dl.onclick=async function(){var d=S.messungen.find(function(m){return m.personId===S.personId&&!m.fertig&&m.datum===today()});
+    if(!d){d={id:uid(),personId:S.personId,datum:today(),created:Date.now(),fertig:false,w:{},media:{}};await put('messungen',d)}run(d.id,day)};
   var sel=$('#psel');if(sel)sel.onchange=function(){S.personId=sel.value;lsSet('ist-person',S.personId);home()};
   function cmOk(v){v=parseInt(String(v).replace(',','.'),10);return v>=90&&v<=230?v:null}
   var pcm=$('#pcm');if(pcm)pcm.onchange=async function(){var v=cmOk(pcm.value);if(!v){toast('Größe zwischen 90 und 230 cm');return}p.cm=v;await put('people',p);toast('Größe gespeichert: '+v+' cm');home()};

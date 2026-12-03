@@ -141,7 +141,7 @@ function mount(host,k,opt){
   var cv=document.createElement('canvas');cv.style.cssText='width:100%;height:100%;display:block;touch-action:none;cursor:grab';
   host.appendChild(cv);
   var dark=matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches;
-  var ink=hexRgb(css('--ink',dark?'#EDEAE2':'#1B1B19')),bgc=hexRgb(css('--card',dark?'#201F1C':'#FFFFFF')),acc=hexRgb(css('--accent','#B5471B'));
+  var ink=hexRgb(css('--ink',dark?'#EDEAE2':'#1B1B19')),bgc=hexRgb(css('--card',dark?'#201F1C':'#FFFFFF')),acc=hexRgb(css('--hi','#B5471B'));
   var body0=dark?[150,145,135]:[120,114,104],body1=dark?[225,220,210]:[200,194,184];
   var acc0=[acc[0]*.7,acc[1]*.7,acc[2]*.7],acc1=[Math.min(255,acc[0]*1.25),Math.min(255,acc[1]*1.25),Math.min(255,acc[2]*1.25)];
   /* Kamera-Ziel aus allen Schlüssel-Posen */
