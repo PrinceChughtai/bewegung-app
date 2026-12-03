@@ -125,13 +125,14 @@ function pose(F){
   if(F.L.ik||F.R.ik){reach(Dm,pos,F,'L',bp);reach(Dm,pos,F,'R',bp)}
   if(F.L.ik||F.R.ik||gr){Object.keys(Dm).forEach(function(n){if(FING.test(n))delete Dm[n]});if(gr)curl(Dm,F);place()}
   var mats=M.joints.map(function(i){var n=M.nodes[i].name,R=Dm[n];if(!R||!pos[n])return null;return{R:R,t:sub(pos[n],mv(R,W[i].t))}});
-  var s=M.scale,min=1e9;
+  var s=M.scale,min=1e9,cot=F.cot; /* cot: Person liegt erhöht, Arme dürfen tiefer hängen, der Boden bleibt */
   M.parts.forEach(function(P){var p=P.pos,q=P.nor,o=P.out,on=P.on,J=P.j,w=P.w;
     for(var k=0;k<P.n;k++){var x=p[k*3],y=p[k*3+1],z=p[k*3+2],nx=q[k*3],ny=q[k*3+1],nz=q[k*3+2],X=0,Y=0,Z=0,A=0,B=0,C=0;
       for(var i=0;i<4;i++){var wt=w[k*4+i];if(!wt)continue;var m=mats[J[k*4+i]];if(!m)continue;var R=m.R,t=m.t;
         X+=wt*(R[0]*x+R[1]*y+R[2]*z+t[0]);Y+=wt*(R[3]*x+R[4]*y+R[5]*z+t[1]);Z+=wt*(R[6]*x+R[7]*y+R[8]*z+t[2]);
         A+=wt*(R[0]*nx+R[1]*ny+R[2]*nz);B+=wt*(R[3]*nx+R[4]*ny+R[5]*nz);C+=wt*(R[6]*nx+R[7]*ny+R[8]*nz)}
-      o[k*3]=X*s;o[k*3+1]=Y*s;o[k*3+2]=Z*s;on[k*3]=A;on[k*3+1]=B;on[k*3+2]=C;if(Y*s<min)min=Y*s}});
+      o[k*3]=X*s;o[k*3+1]=Y*s;o[k*3+2]=Z*s;on[k*3]=A;on[k*3+1]=B;on[k*3+2]=C;if(Y*s<min&&!(cot&&((P.grp[k].armL||0)+(P.grp[k].armR||0))>.3))min=Y*s}});
+  if(cot)min-=.4;
   function at(n){var v=pos[n];return[v[0]*s,v[1]*s-min,v[2]*s]}
   var J={pel:at('pelvis'),neck:at('neck_01')},h=add(pos.Head,mv(Dm.Head,[0,.1,.02]));J.head=[h[0]*s,h[1]*s-min,h[2]*s];
   ['L','R'].forEach(function(S){var l='_'+S.toLowerCase();J['sh'+S]=at('upperarm'+l);J['el'+S]=at('lowerarm'+l);J['wr'+S]=at('hand'+l);J['ha'+S]=at('middle_02'+l);

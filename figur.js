@@ -34,10 +34,10 @@ function fk(p){
     var an=add(kn,mv(Hk,[0,-SEG.sk,0]));
     var to=add(an,mv(M(Hk,RX(-90+g('af'+S))),[0,-SEG.ft,0]));
     J['sh'+S]=sh;J['el'+S]=el;J['wr'+S]=wr;J['ha'+S]=hd;J['hp'+S]=hp;J['kn'+S]=kn;J['an'+S]=an;J['to'+S]=to;F[S]={A:A,Af:Af,H:H,Hk:Hk,Ft:M(Hk,RX(g('af'+S))),ik:g('ik'+S),grip:g('g'+S)}});
-  Object.defineProperty(J,'F',{value:F});return J}
+  F.cot=g('cot');Object.defineProperty(J,'F',{value:F});return J}
 /* Gelenkpunkte: Muskelmodell, wenn geladen, sonst Strichfigur */
 function joints(p){var J=fk(p);return window.Muskel&&Muskel.state()==='ready'?Muskel.pose(J.F):ground(J)}
-function ground(J){var m=1e9;for(var k in J){var y=J[k][1]-(k==='head'?SEG.head:.025);if(y<m)m=y}
+function ground(J){var m=1e9,cot=J.F&&J.F.cot;for(var k in J){if(cot&&/^(el|wr|ha)/.test(k))continue;var y=J[k][1]-(k==='head'?SEG.head:.025);if(y<m)m=y}if(cot)m-=.4;
   var o={};for(k in J)o[k]=[J[k][0],J[k][1]-m,J[k][2]];return o}
 function lerpP(a,b,t){var o={},k;for(k in a)o[k]=a[k];for(k in b)o[k]=b[k];for(k in o)o[k]=(a[k]||0)+((b[k]||0)-(a[k]||0))*t;return o}
 function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
@@ -66,9 +66,9 @@ var DEMO={
   {p:ext(STAND,{sfL:170,sfR:170,saL:0,saR:0,efL:0,efR:0,srL:-90,srR:-90}),c:'Arme hoch, bis der untere Rücken die Wand verlässt.'},
   {p:{tf:22,nf:50,hfL:150,hfR:150,kfL:122,kfR:122,haL:8,haR:8,sfL:75,sfR:75,saL:0,saR:0,efL:0,efR:0,srL:-90,srR:-90},c:'B: Auf den Boden setzen, Gesäß am Boden. Knie hoch, Füße flach. Rücken rund, Stirn auf die Knie, Stab vor den Schienbeinen.',nowall:1},
   {p:{tf:22,nf:50,hfL:150,hfR:150,kfL:122,kfR:122,haL:6,haR:6,sfL:155,sfR:155,saL:0,saR:0,efL:0,efR:0,srL:-90,srR:-90},c:'Arme gestreckt nach vorn oben heben. Stirn bleibt auf den Knien. Löst sie sich: Grenze, dort stoppen.',nowall:1}]},
- brust:{view:60,vp:30,hl:['armL','armR'],cot:1,keys:[
-  {p:{pitch:-90,hfL:45,hfR:45,kfL:100,kfR:100,haL:8,haR:8,saL:90,saR:90,efL:0,efR:0,srL:-90,srR:-90},c:'Rücklings auf eine schmale Bank. Leichte Gewichte, Arme seitlich auf Schulterhöhe.'},
-  {p:{pitch:-90,hfL:45,hfR:45,kfL:100,kfR:100,haL:8,haR:8,saL:90,saR:90,shL:40,shR:40,efL:0,efR:0,srL:-90,srR:-90},c:'Arme langsam sinken lassen bis zur Grenze. Ziel: 45° unter der Körperlinie.'}]},
+ brust:{view:20,vp:8,hl:['armL','armR'],cot:1,keys:[
+  {p:{pitch:-90,cot:1,hfL:45,hfR:45,kfL:100,kfR:100,haL:8,haR:8,saL:90,saR:90,efL:0,efR:0,srL:-90,srR:-90},c:'Rücklings auf eine schmale Bank. Leichte Gewichte, Arme seitlich auf Schulterhöhe.'},
+  {p:{pitch:-90,cot:1,hfL:45,hfR:45,kfL:100,kfR:100,haL:8,haR:8,saL:90,saR:90,shL:40,shR:40,efL:0,efR:0,srL:-90,srR:-90},c:'Arme sinken lassen: allein oder ein Partner führt sie sanft. Ziel: 45° unter der Körperlinie.'}]},
  aussenrot:{view:20,hl:['armR'],sides:'R',keys:[
   {p:{tf:3,hfR:135,kfR:110,hyR:10,hfL:80,hyL:50,kfL:130,hrL:-80,sfR:68,saR:-12,efR:110,srR:0,saL:15,sfL:25,efL:30},c:'Auf den Boden setzen. Ein Knie aufstellen, das andere Bein liegt. Ellbogen aufs Knie, Unterarm senkrecht.'},
   {p:{tf:3,hfR:135,kfR:110,hyR:10,hfL:80,hyL:50,kfL:130,hrL:-80,sfR:68,saR:-12,efR:110,srR:-45,saL:15,sfL:25,efL:30},c:'Unterarm nach hinten drehen. Ellbogen bleibt liegen. Von vorn messen.'}]},

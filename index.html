@@ -62,6 +62,7 @@ td.d{font-weight:700}
 .cmp .media{grid-template-columns:1fr}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:100px;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:999px;font-weight:600;z-index:9}
 .big{font:600 5rem/1 var(--serif);color:var(--accent);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.big.word{font-size:1.7rem;line-height:1.25;overflow-wrap:anywhere}
 .big small{font-size:1.6rem;color:var(--muted);margin-left:4px}
 .hint{background:var(--warn);border-radius:12px;padding:10px 12px;font-size:.95rem}
 .scan{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 40px max(18px,env(safe-area-inset-left))}
@@ -79,6 +80,7 @@ input[type=range]{accent-color:var(--accent);padding:0}
 .views{display:flex;gap:6px}.views button{min-height:40px;padding:0 12px;font-size:.9rem;flex:1}
 .pip{position:absolute;right:10px;bottom:10px;width:34%;max-width:170px;aspect-ratio:3/4;background:rgba(244,241,234,.92);border-radius:10px;overflow:hidden}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px}.top b{color:var(--accent)}.top button{min-height:48px;padding:0 14px;font-size:.95rem}
+.tap{position:absolute;inset:0;z-index:5;cursor:crosshair}.tap i{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#F5C451;border:2px solid #000}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -105,7 +107,7 @@ var TESTS=[
   {k:'gl',l:'Griff links oben',t:'sel',o:['','nichts','Fingerspitzen','Finger verhakt','Finger verschränkt','Handgelenk gegriffen','Unterarm gegriffen']}]},
 {k:'leahy',name:'Leahy-Stab-Test',
  what:'Arm hoch mit Außenrotation. Gesamtwert für die Schulter nach oben.',
- steps:['Aufrecht auf eine Bank setzen. Stab in eine Hand, Handfläche nach oben.','Der Stab bleibt die ganze Zeit waagerecht zum Boden.','Arm gestreckt langsam nach oben heben.','Stab dreht sich oder Ellbogen beugt: Grenze erreicht.','Von der Seite filmen. Winkel zwischen Oberkörper und Arm messen.','Seite wechseln.'],
+ steps:['Aufrecht auf eine Bank setzen. Stab in eine Hand, Handfläche nach oben.','Der Stab bleibt die ganze Zeit waagerecht zum Boden.','Arm gestreckt langsam nach oben heben. Am Endpunkt 5 Sekunden halten.','Stab dreht sich oder Ellbogen beugt: Grenze erreicht.','Von der Seite filmen. Der gemessene Arm zeigt zur Kamera.','Seite wechseln: umdrehen, zweites Video.'],
  goal:'Voll: 180°',cam:'Seite',
  fields:[{k:'l',l:'Links (°)',t:'num'},{k:'r',l:'Rechts (°)',t:'num'}]},
 {k:'lat',name:'Latissimus-Vergleich',
@@ -115,12 +117,12 @@ var TESTS=[
  fields:[{k:'a',l:'A Wand (°)',t:'num'},{k:'b',l:'B rund (°)',t:'num'}]},
 {k:'brust',name:'Brustmuskel-Test',
  what:'Isoliert den großen Brustmuskel.',
- steps:['Rücklings auf eine schmale Bank oder zwei feste Hocker legen. Die Arme müssen frei nach unten sinken können. Auf dem flachen Boden geht es nicht.','Leichte Gewichte in die Hände, zum Beispiel volle 1-Liter-Flaschen.','Arme gestreckt seitlich auf Schulterhöhe, Daumen zeigen zum Boden.','Arme langsam sinken lassen bis zur Grenze. 2 Sekunden halten.','Handy hinter den Kopf stellen oder eine zweite Person filmt schräg von oben.'],
- goal:'Mind. 45° hinter der Körperlinie',cam:'vom Kopfende oder schräg von oben',
+ steps:['Rücklings auf eine schmale Bank oder zwei feste Hocker legen. Die Arme müssen frei nach unten sinken können. Auf dem flachen Boden geht es nicht.','Leichte Gewichte in die Hände, zum Beispiel volle 1-Liter-Flaschen.','Arme gestreckt seitlich auf Schulterhöhe, Daumen zeigen zum Boden.','Mit Partner (am besten): Der Partner steht an deinem Kopf, führt beide Arme sanft nach unten und hört bei „Stopp“ sofort auf.','Allein: Arme langsam durch das Gewicht sinken lassen bis zur Grenze.','Am Endpunkt 5 Sekunden halten.','Handy ans Kopfende stellen, auf Höhe der Bank.'],
+ goal:'Mind. 45° hinter der Körperlinie',cam:'vom Kopfende, auf Höhe der Bank',
  fields:[{k:'l',l:'Links (°)',t:'num'},{k:'r',l:'Rechts (°)',t:'num'}]},
 {k:'aussenrot',name:'Außenrotation',
  what:'Wichtig für jede Bewegung über Kopf.',
- steps:['Auf den Boden setzen. Ein Knie aufstellen, das andere Bein liegt gekreuzt am Boden.','Ellbogen auf das aufgestellte Knie stützen. Ellbogen und Schulter auf einer Linie.','Unterarm zeigt senkrecht nach oben.','Unterarm langsam nach hinten drehen. Ellbogen bleibt liegen.','Von vorn filmen. Winkel hinter der Senkrechten messen.','Seite wechseln.'],
+ steps:['Auf den Boden setzen. Ein Knie aufstellen, das andere Bein liegt gekreuzt am Boden.','Ellbogen auf das aufgestellte Knie stützen. Ellbogen und Schulter auf einer Linie.','Unterarm zeigt senkrecht nach oben.','1 Sekunde warten. Dann Unterarm langsam nach hinten drehen. Ellbogen bleibt liegen. Am Endpunkt 5 Sekunden halten.','Von vorn filmen. Winkel hinter der Senkrechten messen.','Seite wechseln.'],
  goal:'Voll: 45° hinter senkrecht. Mind. 15° für Überkopf-Sport.',cam:'von vorn',
  fields:[{k:'l',l:'Links (°)',t:'num'},{k:'r',l:'Rechts (°)',t:'num'}]},
 {k:'zehen',name:'Zehen berühren',
@@ -226,6 +228,32 @@ function getPose(){
     return mod.PoseLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:absUrl('mp/pose_landmarker_full.task')},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
   })();poseP.catch(function(){poseP=null})}
   return poseP}
+/* Zweites Modell für den Rückenkratz: 21 Punkte je Hand, auf einem vergrößerten Ausschnitt um die Hand. */
+var handP=null;
+function getHand(){
+  if(!handP){handP=(async function(){
+    var mod=await import(absUrl('mp/vision_bundle.mjs'));
+    var fs=await mod.FilesetResolver.forVisionTasks(absUrl('mp/wasm'));
+    return mod.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:absUrl('mp/hand_landmarker.task')},runningMode:'IMAGE',numHands:2,minHandDetectionConfidence:.3,minHandPresenceConfidence:.3});
+  })();handP.catch(function(){handP=null})}
+  return handP}
+var handCv=null;
+/* Liefert 21 Punkte (x,y im ganzen Bild, 0..1) für die Pose-Hand (wr, pi, ix) oder null. */
+function handAt(hl,src,w,h,f,wr,pi,ix){
+  function P(j){return[f.lm[j*3]*w,f.lm[j*3+1]*h]}
+  var o=P(wr),a=P(pi),b=P(ix),el=P(wr-2),arm=Math.hypot(o[0]-el[0],o[1]-el[1]),size=Math.max(64,arm*1.3);
+  var cx=o[0]+((a[0]+b[0])/2-o[0]),cy=o[1]+((a[1]+b[1])/2-o[1]);
+  handCv=handCv||document.createElement('canvas');handCv.width=handCv.height=384;
+  var x0=cx-size/2,y0=cy-size/2,c=handCv.getContext('2d');c.fillStyle='#000';c.fillRect(0,0,384,384);c.drawImage(src,x0,y0,size,size,0,0,384,384);
+  var res=hl.detect(handCv),best=null,bd=size*.35;
+  ((res&&res.landmarks)||[]).forEach(function(L){var d=Math.hypot(x0+L[0].x*size-o[0],y0+L[0].y*size-o[1]);if(d<bd){bd=d;best=L}});
+  if(!best)return null;var out=[];best.forEach(function(q){out.push(r3((x0+q.x*size)/w),r3((y0+q.y*size)/h))});return out}
+function addHands(hl,src,w,h,f){if(!f.lm||Math.min(vis(f,15),vis(f,16))<.3)return;
+  f.hl=handAt(hl,src,w,h,f,15,17,19);f.hr=handAt(hl,src,w,h,f,16,18,20)}
+/* Abstand der Finger beider Hände in Bildpunkten (Fingerglieder gegeneinander). */
+function handGap(a,b,w,h){var seg=[[5,6],[6,7],[7,8],[9,10],[10,11],[11,12],[13,14],[14,15],[15,16],[17,18],[18,19],[19,20]],d=1e9;
+  function P(x,i){return[x[i*2]*w,x[i*2+1]*h]}
+  seg.forEach(function(s){seg.forEach(function(t){d=Math.min(d,segDist(P(a,s[0]),P(a,s[1]),P(b,t[0]),P(b,t[1])))})});return d}
 function r3(x){return Math.round(x*1000)/1000}
 function pack(res,t){
   var l=res&&res.landmarks&&res.landmarks[0],w=res&&res.worldLandmarks&&res.worldLandmarks[0];
@@ -245,12 +273,8 @@ var H_ELB={test:function(f,S){return ang3(f,S.sh,S.el,S.wr)<160},text:'Ellbogen 
 var H_LEAN={test:function(f,S){return lean(f,S)>15},text:'Oberkörper kippt. Aufrecht bleiben.'};
 var H_KNEE={test:function(f,S){return ang3(f,S.hip,S.kn,S.an)<165},text:'Knie beugt. Bein gestreckt halten.'};
 var ZEHEN_OPT=['Unter Knie','Schienbein','Fußrücken','Fingerspitzen am Boden','Handflächen am Boden'];
-function armRows(unitFields){return['L','R'].map(function(s,i){return{id:s.toLowerCase(),lab:s==='L'?'Links':'Rechts',side:s,agg:'max',f:unitFields[i],
-  fn:function(f,S){return ang3(f,S.hip,S.sh,S.wr)},pts:function(S){return[S.hip,S.sh,S.wr]},at:function(S){return S.sh},move:40,hints:[H_ELB,H_LEAN]}})}
 /* Lat-Test: Stehen an der Wand (A) oder Sitzen mit Knien vor der Brust (B). Je Bild: Hüfte hoch über dem Knöchel = Stehen. */
-function latFrame(f){var r=[];['L','R'].forEach(function(s){var S=SIDE[s];if(Math.min(vis(f,S.hip),vis(f,S.an),vis(f,S.kn))<.4)return;
-  var sh=dist3(f,S.kn,S.an);if(sh>.05)r.push((wy(f,S.an)-wy(f,S.hip))/sh)});return r.length?(Math.max.apply(null,r)>1?'a':'b'):''}
-function latRow(p,lab,miss){return{id:p,lab:lab,side:'max',agg:'max',f:[p],miss:miss,gate:function(f){return latFrame(f)===p},
+function latRow(p,lab,miss){return{id:p,lab:lab,side:'max',agg:'max',f:[p],miss:miss,pos:latPos(p),
   fn:function(f,S){return ang3(f,S.hip,S.sh,S.wr)},pts:function(S){return[S.hip,S.sh,S.wr]},at:function(S){return S.sh},hints:[H_ELB]}}
 /* Hüftwinkel Bein zu Oberkörper. Unter 15° = Standbein, zählt nicht. */
 function hipFlex(f,S){var a=ang3(f,S.sh,S.hip,S.an);return a!==a||180-a<15?NaN:180-a}
@@ -258,13 +282,42 @@ function hipFlex(f,S){var a=ang3(f,S.sh,S.hip,S.an);return a!==a||180-a<15?NaN:1
 function legRow(s,m){var side=s==='L'?'l':'r';return{id:side+m,lab:(s==='L'?'Links ':'Rechts ')+(m==='a'?'aktiv (Bein heben)':'passiv (Vorbeuge)'),side:s,agg:'max',f:[side+m],
   miss:m==='a'?'Nicht im Video. Aktiv: aufrecht an der Wand, ein Bein heben.':'Nicht im Video. Passiv: mit gestreckten Knien nach vorn beugen.',
   gate:function(f,S){var l=lean(f,S);return l===l&&(m==='p'?l>45:l<35)},fn:hipFlex,pts:function(S){return[S.sh,S.hip,S.an]},at:function(S){return S.hip},hints:[H_KNEE]}}
-/* Brust: Winkel des Oberarms hinter der Körperebene. Rechnet nur mit dem Körper selbst, darum egal ob Sitzen oder Liegen. */
-function behind(f,S){var sg=S.sh===11?1:-1;if(Math.min(vis(f,11),vis(f,12),vis(f,23),vis(f,24),vis(f,S.el))<.5)return NaN;
-  function sb(a,b){return[a[0]-b[0],a[1]-b[1],a[2]-b[2]]}function dt(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}function nm(a){var n=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/n,a[1]/n,a[2]/n]}
-  var u=nm(sb(W(f,11),W(f,12))),a=W(f,23),b=W(f,24),c=W(f,11),e=W(f,12),d=[(a[0]+b[0]-c[0]-e[0])/2,(a[1]+b[1]-c[1]-e[1])/2,(a[2]+b[2]-c[2]-e[2])/2],k=dt(d,u);
-  d=nm([d[0]-u[0]*k,d[1]-u[1]*k,d[2]-u[2]*k]);var back=[u[1]*d[2]-u[2]*d[1],u[2]*d[0]-u[0]*d[2],u[0]*d[1]-u[1]*d[0]];
-  var v=nm(sb(W(f,S.el),W(f,S.sh))),lat=sg*dt(v,u);if(lat<.4||Math.abs(dt(v,d))>.6)return NaN;
-  return Math.atan2(dt(v,back),lat)*180/Math.PI}
+/* Zehen: Das Modell kennt keine Fingerspitzen. Hand vom Handgelenk Richtung Zeigefinger verlängern (0,44 × Unterschenkel).
+   Maße in Unterschenkel-Längen: tief = Knie 0 bis Boden 1. tip/hand = 0 am Boden, negativ darüber. */
+function zehenStand(f){var S=nearS(f);return seen(f,[S.sh,S.hip,S.kn,S.an])&&ang3(f,S.hip,S.kn,S.an)>155}
+function zehenAt(f,w,h){if(!f.lm)return null;var S=nearS(f);if(!seen(f,[S.kn,S.an,S.wr,S.ix,S.to,S.he]))return null;
+  var k=P2(f,S.kn,w,h),a=P2(f,S.an,w,h),wr=P2(f,S.wr,w,h),ix=P2(f,S.ix,w,h),L=Math.hypot(k[0]-a[0],k[1]-a[1]);if(L<20)return null;
+  var boden=Math.max(P2(f,S.he,w,h)[1],P2(f,S.to,w,h)[1]),n=Math.hypot(ix[0]-wr[0],ix[1]-wr[1])||1,ty=wr[1]+(ix[1]-wr[1])/n*.44*L,y=Math.max(ty,ix[1]);
+  return{tief:(y-k[1])/(boden-k[1]),tip:(y-boden)/L,hand:(wr[1]-boden)/L}}
+/* ---------- Erst die Position, dann messen ----------
+   pos(f,w,h) liefert '' wenn die Ausgangsposition stimmt, sonst was fehlt. */
+function P2(f,j,w,h){return[f.lm[j*3]*w,f.lm[j*3+1]*h]}
+function seen(f,js){return !!f.lm&&js.every(function(j){return vis(f,j)>=.4})}
+/* Die Seite, die die Kamera besser sieht */
+function nearS(f){return vis(f,11)+vis(f,23)+vis(f,25)>=vis(f,12)+vis(f,24)+vis(f,26)?SIDE.L:SIDE.R}
+function latPos(want){return function(f){if(!f.lm)return'Körper nicht erkannt.';var S=nearS(f);if(!seen(f,[S.sh,S.hip,S.kn,S.an]))return'Schulter, Hüfte, Knie und Fuß müssen ins Bild.';
+  var sh=dist3(f,S.kn,S.an)||1,hoch=(wy(f,S.an)-wy(f,S.hip))/sh,knie=ang3(f,S.hip,S.kn,S.an),l=lean(f,S);
+  if(want==='a'){if(!(hoch>1.4&&knie>150))return'A: Aufrecht stehen, Beine gestreckt.';if(!(l<25))return'A: Oberkörper aufrecht an die Wand.';return''}
+  if(!(hoch<.7))return'B: Auf den Boden setzen.';if(!(knie<115))return'B: Knie hoch anziehen.';
+  if(!(dist3(f,0,S.kn)<1.1*dist3(f,S.hip,S.kn)))return'B: Rücken rund, Stirn zu den Knien.';return''}}
+function aussenPos(f){if(!f.lm)return'Körper nicht erkannt.';return['L','R'].some(function(s){return aussenArm(f,SIDE[s])})?'':'Ellbogen aufs aufgestellte Knie, Unterarm nach oben.'}
+function aussenArm(f,S){return seen(f,[S.sh,S.el,S.wr,S.hip])&&f.lm[S.wr*3+1]<f.lm[S.el*3+1]&&ang3(f,S.hip,S.sh,S.el)>35}
+/* Winkel im Bild: Unterarm zur Senkrechten, nach außen positiv. */
+function aussenVal(f,S,w,h){if(!aussenArm(f,S))return NaN;var o=S.sh===11?12:11,out=f.lm[S.sh*3]>=f.lm[o*3]?1:-1,e=P2(f,S.el,w,h),wr=P2(f,S.wr,w,h);
+  return Math.atan2((wr[0]-e[0])*out,e[1]-wr[1])*180/Math.PI}
+/* Brust im Liegen, Kamera am Kopfende: Winkel Schulter→Ellbogen zur Waagerechten. Unter der Schulter = plus, darüber = minus. */
+function brustVal(f,S,w,h){if(!seen(f,[11,12,S.el]))return NaN;var s=P2(f,S.sh,w,h),e=P2(f,S.el,w,h),a=P2(f,11,w,h),b=P2(f,12,w,h),br=Math.hypot(a[0]-b[0],a[1]-b[1]),dx=Math.abs(e[0]-s[0]),dy=e[1]-s[1];
+  if(dx<.35*br||Math.abs(a[1]-b[1])>.5*Math.abs(a[0]-b[0]))return NaN;return Math.atan2(dy,dx)*180/Math.PI}
+function brustPos(f,w,h){return['L','R'].some(function(s){var v=brustVal(f,SIDE[s],w,h);return v===v})?'':'Rücklings auf die Bank, Arme seitlich. Handy ans Kopfende, auf Höhe der Bank.'}
+/* Erst wenn die Position 1 s am Stück stimmt, zählen die Bilder. Kurze Lücken (0,5 s) sind erlaubt. */
+function ready(ok){var out=[],run=0,gap=0,on=false;ok.forEach(function(v){if(v){run++;gap=0;if(run>=FPS)on=true}else{gap++;if(gap>FPS*.5){run=0;on=false}}out.push(on&&v)});return out}
+/* Welche Körperseite sieht die Kamera? Aus der Blickrichtung (Nase und Zehen). Nach rechts im Bild = rechte Seite. */
+function facing(F){var s=0;F.forEach(function(f){if(!f.lm)return;if(seen(f,[0,11,12]))s+=Math.sign(f.lm[0]-(f.lm[33]+f.lm[36])/2);
+  [[29,31],[30,32]].forEach(function(p){if(seen(f,p))s+=Math.sign(f.lm[p[1]*3]-f.lm[p[0]*3])})});return s>0?'R':s<0?'L':''}
+/* Leahy: nur ein Arm pro Video. Die Seite kommt aus der Blickrichtung, nicht aus dem Namen des Modells. */
+function leahyRow(s){return{id:s.toLowerCase(),lab:s==='L'?'Links':'Rechts',side:'max',agg:'max',f:[s.toLowerCase(),s==='L'?'r':'l'],fixed:true,
+  only:s,fn:function(f,S){return ang3(f,S.hip,S.sh,S.wr)},pts:function(S){return[S.hip,S.sh,S.wr]},at:function(S){return S.sh},move:40,hints:[H_ELB,H_LEAN],
+  pos:function(f){if(!f.lm)return'Körper nicht erkannt.';return lean(f,nearS(f))<25?'':'Aufrecht hinsetzen, seitlich zur Kamera.'}}}
 /* ---------- cm-Messung: Skala aus der Körpergröße ----------
    Kein LiDAR im Browser. Die App kennt deine Größe. Arm- und Beinlängen stehen im festen Verhältnis zur Größe
    (Oberarm 0,186 · Unterarm 0,146 · Oberschenkel 0,245 · Unterschenkel 0,246, nach Drillis/Contini).
@@ -278,12 +331,14 @@ function wy(f,j){return f.w[j*3+1]}
 /* fn(f,k,H) liefert cm oder NaN. Zählt: kleinster geglätteter Wert. */
 function cmRow(id,lab,fk,fn,extraHints,win){return{id:id,lab:lab,unit:'cm',side:'best',f:[fk],custom:function(F,ctx){
   var H=ctx.H,k=cmScale(F,H);if(k!==k)return{val:NaN,hints:['Arme und Beine nicht deutlich genug im Bild. Die App braucht sie als Maßstab.']};
+  ctx.seen=F.filter(function(f){return f.hl&&f.hr}).length>=3;
   if(fn.px){ctx.px=pxScale(F,k,ctx);if(ctx.px!==ctx.px)return{val:NaN,hints:['Schultern und Hüfte nicht deutlich im Bild. Die App braucht sie als Maßstab.']}}
   var ser=medianSm(F.map(function(f){return f.lm?fn(f,k,H,ctx):NaN}),win),bi=-1;
     if(win!==1)ser=held(ser,'min');
   ser.forEach(function(v,i){if(v===v&&(bi<0||v<ser[bi]))bi=i});
   if(bi<0)return{val:NaN};
-  return{val:fn.signed?Math.round(ser[bi])||0:Math.max(0,Math.round(ser[bi])),t:bi,hints:extraHints||[],sub:'Maßstab: deine Größe '+H+' cm'+(ctx.Hdef?' (Standard, trag deine Größe ein)':'')+'. Richtwert ±3–5 cm.'}}}}
+  var sicher=!fn.px||(ctx.seen&&ser[bi]<=0);
+  return{noauto:!sicher,val:fn.signed?Math.round(ser[bi])||0:Math.max(0,Math.round(ser[bi])),t:bi,hints:extraHints||[],sub:(fn.px?(sicher?'Beide Hände erkannt, Berührung. ':'Nur ein Vorschlag, nicht eingetragen. Wähl dein bestes Bild und tipp die Fingerspitzen an. '):'')+'Maßstab: deine Größe '+H+' cm'+(ctx.Hdef?' (Standard, trag deine Größe ein)':'')+'. Richtwert ±3–5 cm.'}}}}
 function dist3(f,a,b){var A=W(f,a),B=W(f,b);return Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])}
 /* cm pro Bildpunkt: Rumpf (Schulter-Mitte bis Hüft-Mitte) im Bild gegen denselben Rumpf in 3D. Von hinten liegt der Rumpf flach zur Kamera. */
 function pxScale(F,k,ctx){var w=ctx.w||640,h=ctx.h||480,r=[];F.forEach(function(f){if(!f.lm||Math.min(vis(f,11),vis(f,12),vis(f,23),vis(f,24))<.5)return;
@@ -301,6 +356,11 @@ function fingers(topSide){var fn=function(f,k,H,ctx){var w=ctx.w||640,h=ctx.h||4
   function hand(wr,pi,ix){if(Math.min(vis(f,wr),vis(f,pi),vis(f,ix))<.3)return null;
     var o=[f.lm[wr*3]*w,f.lm[wr*3+1]*h],x=(f.lm[pi*3]+f.lm[ix*3])/2*w-o[0],y=(f.lm[pi*3+1]+f.lm[ix*3+1])/2*h-o[1],n=Math.hypot(x,y);if(!n)return null;
     var L=.108*H/ctx.px;function at(q){return[o[0]+x/n*L*q,o[1]+y/n*L*q]}return[o,at(1),[x/n,y/n]]}
+  if(f.hl&&f.hr){ /* Finger wirklich erkannt */
+    var g=handGap(f.hl,f.hr,w,h)*ctx.px;if(g>=2)return g-1;
+    var top=rTop?f.hr:f.hl,low=rTop?f.hl:f.hr,o=[top[0]*w,top[1]*h],tx=top[24]*w-o[0],ty=top[25]*h-o[1],n=Math.hypot(tx,ty)||1;
+    var al=((low[0]*w-o[0])*tx+(low[1]*h-o[1])*ty)/n,len=n+Math.hypot(low[24]*w-low[0]*w,low[25]*h-low[1]*h),over=(al-len)*ctx.px;return over<=-4?over:0}
+  if(ctx.seen)return NaN;
   var l=hand(15,17,19),r=hand(16,18,20);if(!l||!r)return NaN;
   var d=segDist(l[0],l[1],r[0],r[1])*ctx.px;
   /* Überlappung: wie weit das untere Handgelenk entlang der oberen Hand reicht, minus zwei Handlängen. Nur, wenn die Hände seitlich nah sind. */
@@ -324,25 +384,22 @@ var MEAS={
  graetsche:{cam:'Seite',meas:'Abstand Stirn zum Boden in cm, Maßstab aus deiner Größe. Zählt: tiefster Punkt.',rows:[cmRow('cm','Stirn–Boden','cm',headFloor,['Prüf das Bild: Zeigt es deine Grätsche?'])]},
  laengs:{cam:'Seite',meas:'Abstand Becken zum Boden in cm, Maßstab aus deiner Größe. Die App erkennt das vordere Bein. Zählt: tiefster Punkt.',rows:[
   cmRow('l','Links vorn','l',spagat('L')),cmRow('r','Rechts vorn','r',spagat('R'))]},
- leahy:{cam:'Seite',meas:'Winkel Arm zu Oberkörper. Zählt: bester Winkel.',rows:armRows([['l'],['r']])},
+ leahy:{cam:'Seite',meas:'Winkel Arm zu Oberkörper. Ein Video pro Arm. Der Arm zur Kamera zählt. Zählt: bester Winkel.',rows:[leahyRow('R'),leahyRow('L')]},
  lat:{cam:'Seite',meas:'Winkel Arm zu Oberkörper. Die App trennt Stehen (A) und Sitzen (B) selbst. Beides in einem Video oder in zwei.',rows:[
   latRow('a','A Wand (stehen)','Nicht im Video. Position A: an der Wand stehen.'),latRow('b','B rund (sitzen)','Nicht im Video oder Körper nicht erkannt. Position B: von der Seite, am Boden sitzen.')]},
- brust:{cam:'vom Kopfende oder schräg von oben',meas:'Winkel des Oberarms hinter der Körperebene. Probe-Messung: Die Tiefe schätzt die App nur. Prüf das Bild.',rows:['L','R'].map(function(s){return{id:s.toLowerCase(),lab:s==='L'?'Links':'Rechts',side:s,agg:'max',f:[s.toLowerCase()],
-  fn:behind,pts:function(S){return[S.sh,S.el]},at:function(S){return S.el},miss:'Arme nicht erkannt. Kamera höher, beide Schultern, Hüfte und Ellbogen ins Bild.',hints:[]}})},
- aussenrot:{cam:'von vorn',meas:'Neigung des Unterarms zur Senkrechten. Zählt: bester Winkel.',rows:['L','R'].map(function(s){return{id:s.toLowerCase(),lab:s==='L'?'Links':'Rechts',side:s,agg:'max',f:[s.toLowerCase()],
-  fn:function(f,S){if(!f.lm||Math.min(vis(f,S.el),vis(f,S.wr))<.5)return NaN;if(f.lm[S.wr*3+1]>f.lm[S.el*3+1])return NaN;var e=W(f,S.el),w=W(f,S.wr);return Math.atan2(Math.abs(w[0]-e[0]),Math.abs(w[1]-e[1]))*180/Math.PI},
-  pts:function(S){return[S.el,S.wr]},at:function(S){return S.el},move:15,hints:[H_LEAN],
-  gate:function(f,S){return vis(f,S.kn)>.3&&dist3(f,S.el,S.kn)<.25},miss:'Ellbogen liegt nicht erkennbar auf dem Knie. Wähl das Bild selbst.'}})},
+ brust:{cam:'vom Kopfende, auf Höhe der Bank',meas:'Wie tief der Ellbogen unter die Schulter sinkt, in Grad. Darüber zählt als minus.',pos:brustPos,rows:['L','R'].map(function(s){return{id:s.toLowerCase(),lab:s==='L'?'Links':'Rechts',side:s,agg:'max',f:[s.toLowerCase()],pos:brustPos,
+  fn:brustVal,pts:function(S){return[S.sh,S.el]},at:function(S){return S.el},miss:'Position nicht erkannt. Handy ans Kopfende, auf Höhe der Bank. Beide Schultern und Ellbogen ins Bild.',hints:[]}})},
+ aussenrot:{cam:'von vorn',meas:'Neigung des Unterarms nach außen, von der Senkrechten. Zählt: bester Winkel.',pos:aussenPos,rows:['L','R'].map(function(s){return{id:s.toLowerCase(),lab:s==='L'?'Links':'Rechts',side:s,agg:'max',f:[s.toLowerCase()],pos:function(f){return aussenArm(f,SIDE[s])?'':'x'},
+  fn:aussenVal,pts:function(S){return[S.el,S.wr]},at:function(S){return S.el},miss:'Dieser Arm war nicht in Position: Ellbogen aufs Knie, Unterarm nach oben, 1 Sekunde warten, dann drehen.',hints:[]}})},
  bein:{cam:'Seite',meas:'Winkel Bein zu Oberkörper. Zählt: bester Winkel. Aktiv (Bein heben an der Wand) und passiv (Vorbeuge) als zwei Videos.',rows:[legRow('L','a'),legRow('L','p'),legRow('R','a'),legRow('R','p')]},
- zehen:{cam:'Seite',meas:'Tiefster Punkt der Hände relativ zu Knie und Fuß. Zählt: tiefster Punkt.',rows:[{id:'p',lab:'Tiefster Punkt',side:'best',f:['punkt'],opts:ZEHEN_OPT,custom:function(F){
-  var best=-9,bt=0,wrBest=-9;
-  F.forEach(function(f,i){if(!f.lm)return;['L','R'].forEach(function(s){var S=SIDE[s];if(Math.min(vis(f,S.kn),vis(f,S.to),vis(f,S.ix))<.5)return;
-    var ky=f.lm[S.kn*3+1],ty=f.lm[S.to*3+1],den=ty-ky;if(den<.05)return;
-    var r=(f.lm[S.ix*3+1]-ky)/den;if(r>best){best=r;bt=i;wrBest=vis(f,S.wr)>.5?(f.lm[S.wr*3+1]-ky)/den:-9}})});
-  if(best<-5)return{val:NaN};
-  var v=wrBest>=.93?'Handflächen am Boden':best>=.93?'Fingerspitzen am Boden':best>=.8?'Fußrücken':best>=.5?'Schienbein':best>=.2?'Unter Knie':'Über dem Knie';
-  var hints=[];if(F[bt]&&['L','R'].some(function(s){return H_KNEE.test(F[bt],SIDE[s])}))hints.push(H_KNEE.text);
-  return{val:v,t:bt,hints:hints,sub:Math.round(Math.max(0,Math.min(1.2,best))*100)+' % der Strecke Knie bis Fuß'}}}]},
+ zehen:{cam:'Seite',meas:'Wo die Fingerspitzen am tiefsten ankommen: unter dem Knie, Schienbein, Fußrücken oder Boden. Nur mit gestreckten Knien.',rows:[{id:'p',unit:'',lab:'Tiefster Punkt',side:'best',f:['punkt'],opts:ZEHEN_OPT,custom:function(F,ctx){
+  var w=ctx.w||640,h=ctx.h||480,list=F.map(function(f){return zehenAt(f,w,h)}),ok=ready(F.map(function(f){return !!f.lm&&zehenStand(f)}));
+  var d=medianSm(list.map(function(z,i){return z&&ok[i]?z.tief:NaN})),bt=-1;
+  held(d).forEach(function(v,i){if(v===v&&(bt<0||v>d[bt]))bt=i});
+  if(bt<0||!list[bt])return{val:NaN,hints:['Erst aufrecht und seitlich hinstellen, 1 Sekunde warten, dann nach unten. Knie, Füße und Hände müssen im Bild sein.']};
+  var z=list[bt],v=z.hand>=-.08?'Handflächen am Boden':z.tip>=-.08?'Fingerspitzen am Boden':z.tip>=-.28?'Fußrücken':d[bt]>=.25?'Schienbein':'Unter Knie';
+  var hints=[];if(['L','R'].some(function(s){return H_KNEE.test(F[bt],SIDE[s])}))hints.push(H_KNEE.text);
+  return{val:v,noauto:true,t:bt,hints:hints,sub:'Vorschlag. Prüf das Bild, wähl unten deinen Punkt und tipp „Korrektur speichern“.'}}}]},
  hocke:{cam:'Seite',meas:'Haltezeit in der tiefen Hocke (Knie unter 110°). Zählt: längste Haltezeit.',rows:[
   {id:'s',lab:'Haltezeit',unit:'s',side:'avg',f:['s'],extra:'fersen',custom:function(F){
     function knee(f){var a=[];['L','R'].forEach(function(s){var v=ang3(f,SIDE[s].hip,SIDE[s].kn,SIDE[s].an);if(v===v)a.push(v)});return a.length?a.reduce(function(x,y){return x+y})/a.length:NaN}
@@ -367,27 +424,36 @@ function held(a,agg){var n=Math.round(FPS*.3);return a.map(function(v,i){if(v!==
 function medianSm(a,win){win=win||2;return a.map(function(_,i){var w=[];for(var j=i-win;j<=i+win;j++)if(a[j]===a[j]&&a[j]!==undefined)w.push(a[j]);
   if(w.length<Math.min(3,win+1))return NaN;w.sort(function(x,y){return x-y});return w[w.length>>1]})}
 function calcRows(F,k,ctx){ctx=ctx||{H:175,Hdef:true};
+  var w=ctx.w||640,h=ctx.h||480,face=k==='leahy'?facing(F):'';
   var cfg=MEAS[k];if(!cfg)return[];
   return cfg.rows.map(function(row){
     var out={id:row.id,lab:row.lab,unit:row.unit===undefined?'°':row.unit,f:row.f||[],opts:row.opts,extra:row.extra,side:row.side,val:NaN,t:0,hints:[],sub:''};
-    if(row.custom){var c=row.custom(F,ctx);out.val=c.val;out.t=c.t||0;out.hints=c.hints||[];out.sub=c.sub||'';out.extraVal=c.extraVal;out.unit=(typeof c.val==='string')?'':out.unit;return out}
-    var sides=row.side==='avg'||row.side==='max'?['L','R']:[row.side],ser=sides.map(function(s){return medianSm(F.map(function(f){return f.lm&&(!row.gate||row.gate(f,SIDE[s]))?row.fn(f,SIDE[s]):NaN}))});
+    if(row.custom){var c=row.custom(F,ctx);out.val=c.val;out.noauto=c.noauto;out.t=c.t||0;out.hints=c.hints||[];out.sub=c.sub||'';out.extraVal=c.extraVal;out.unit=(typeof c.val==='string')?'':out.unit;return out}
+    var sides=row.side==='avg'||row.side==='max'?['L','R']:[row.side],ok=row.pos?ready(F.map(function(f){return !!f.lm&&!row.pos(f,w,h)})):null,ser=sides.map(function(s){return medianSm(F.map(function(f,i){return f.lm&&(!ok||ok[i])&&(!row.gate||row.gate(f,SIDE[s]))?row.fn(f,SIDE[s],w,h):NaN}))});
     var comb=F.map(function(_,i){var v=ser.map(function(x){return x[i]}).filter(function(x){return x===x});return!v.length?NaN:row.side==='max'?Math.max.apply(null,v):v.reduce(function(a,b){return a+b})/v.length});
-    out.fn=row.fn;out.sides=sides;out.miss=row.miss;
+    out.fn=row.fn;out.sides=sides;out.miss=row.miss;out.fixed=row.fixed;
+    if(row.only&&face&&face!==row.only){out.miss='Im Video ist der andere Arm vorn. Für diese Seite: umdrehen und neu filmen.';return out}
+    if(row.only&&!face&&row.only==='L'){out.miss='Blickrichtung nicht erkannt. Wähl oben bei „Ins Feld“ die richtige Seite.';return out}
+    if(ok&&!ok.some(function(x){return x})){var why='';F.some(function(f){why=f.lm?row.pos(f,w,h):'';return why.length>1});if(why.length>1)out.miss='Position nicht erkannt. '+why;return out}
     /* Seite bewegt sich kaum = ruhender Arm (anderer Arm wird getestet). Kein Wert, sonst überschreibt er die andere Seite. */
     if(row.move){var vv=comb.filter(function(x){return x===x});if(vv.length&&Math.max.apply(null,vv)-Math.min.apply(null,vv)<row.move){out.idle=true;return out}}
     var bi=-1,bv=NaN;held(comb,row.agg).forEach(function(v,i){if(v===v&&(bi<0||(row.agg==='min'?v<bv:v>bv))){bi=i;bv=v}});
     if(bi>=0){out.val=Math.round(bv);out.t=bi;
-      (row.hints||[]).forEach(function(h){if(sides.some(function(s){return h.test(F[bi],SIDE[s])}))out.hints.push(h.text)})}
+      var a=bi,b=bi;while(a>0&&Math.abs(comb[a-1]-bv)<=6)a--;while(b<comb.length-1&&Math.abs(comb[b+1]-bv)<=6)b++;
+      var sek=Math.round((b-a+1)/FPS);out.sub='Am Endpunkt gehalten: ca. '+sek+' s.'+(sek<5?' Halte nächstes Mal 5 Sekunden.':'');
+      if(row.only)out.sub+=' Erkannt als '+(row.only==='L'?'linker':'rechter')+' Arm. Falsch? Ändere „Ins Feld“.';
+      (row.hints||[]).forEach(function(hn){if(sides.some(function(s){return hn.test(F[bi],SIDE[s])}))out.hints.push(hn.text)})}
     return out})}
 function fmtVal(r){return r.val===r.val&&r.val!==''?(typeof r.val==='number'?String(r.val).replace('.',','):r.val):'–'}
 
 /* Wartet auf ein Ereignis, bricht nach ms mit klarer Meldung ab (sonst hängt die Auswertung still). */
 function wait(p,ms,msg){return Promise.race([p,new Promise(function(_,rej){setTimeout(function(){rej(new Error(msg))},ms)})])}
-async function analyze(blob,prog,stage){
+async function analyze(blob,prog,stage,hands){
   stage=stage||function(){};
   stage('Modell lädt (ca. 20 MB, nur beim ersten Mal) …');
   var pl=await wait(getPose(),90000,'Modell nicht geladen. Internet prüfen, Seite neu laden.');
+  var hl=null;if(hands){stage('Hand-Modell lädt (ca. 8 MB, nur beim ersten Mal) …');
+    try{hl=await wait(getHand(),90000,'Hand-Modell nicht geladen.')}catch(e){toast('Hand-Modell fehlt. Messung ist nur geschätzt.')}}
   stage('Video wird geöffnet …');
   /* iPhone/Safari: Video muss im Dokument hängen, sonst kommen keine Ereignisse. */
   var v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
@@ -410,7 +476,7 @@ async function analyze(blob,prog,stage){
     catch(e){if(i>FPS)break;throw e}
     /* Ende erreicht: Video bleibt stehen oder springt nicht weiter */
     if(i>0&&(v.ended||v.currentTime<t-.25)){if(!known)dur=frames[frames.length-1].t;break}
-    frames.push(pack(pl.detectForVideo(v,tsNext()),t));
+    var fr=pack(pl.detectForVideo(v,tsNext()),t);if(hl)addHands(hl,v,v.videoWidth,v.videoHeight,fr);frames.push(fr);
     if(prog&&i%3===0){prog((i+1)/n);await new Promise(function(r){setTimeout(r,0)})}}
   var w=v.videoWidth,h=v.videoHeight;if(prog)prog(1);
   return{v:1,fps:FPS,w:w,h:h,dur:dur,frames:frames}}
@@ -426,7 +492,7 @@ function drawPose(cv,vd,series,rows,idx){
   c.fillStyle='#fff';for(var j=11;j<33;j++){if(vis(f,j)<.4)continue;var p=P(j);c.beginPath();c.arc(p[0],p[1],3*sc,0,7);c.fill()}
   (rows||[]).forEach(function(r){if(!r.pts||!r.sides)return;r.sides.forEach(function(s){var S=SIDE[s],pts=r.pts(S);if(pts.some(function(j){return vis(f,j)<.4}))return;
     c.strokeStyle=acc;c.lineWidth=5*sc;c.beginPath();pts.forEach(function(j,i){var p=P(j);i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])});c.stroke();
-    if(r.fn){var val=r.fn(f,S);if(val===val){var a=P(r.at(S));c.font='700 '+(18*sc)+'px system-ui,sans-serif';c.lineWidth=4*sc;c.strokeStyle='rgba(0,0,0,.7)';var tx=Math.round(val)+'°';c.strokeText(tx,a[0]+10*sc,a[1]-8*sc);c.fillStyle='#fff';c.fillText(tx,a[0]+10*sc,a[1]-8*sc)}}})})
+    if(r.fn){var val=r.fn(f,S,w,h);if(val===val){var a=P(r.at(S));c.font='700 '+(18*sc)+'px system-ui,sans-serif';c.lineWidth=4*sc;c.strokeStyle='rgba(0,0,0,.7)';var tx=Math.round(val)+'°';c.strokeText(tx,a[0]+10*sc,a[1]-8*sc);c.fillStyle='#fff';c.fillText(tx,a[0]+10*sc,a[1]-8*sc)}}})})
 }
 function liveRows(k){var cfg=MEAS[k];if(!cfg)return[];return cfg.rows.filter(function(r){return r.fn&&r.pts}).map(function(r){return{pts:r.pts,at:r.at,fn:r.fn,sides:r.side==='avg'||r.side==='max'?['L','R']:[r.side]}})}
 function overlayPlayer(host,blob,series,k){
@@ -452,7 +518,7 @@ async function scanView(m,t,mid,done){
     if(!rec.pose||force){
       shell('<div class="card stack"><b id="pt">Modell lädt …</b><div class="bar"><i id="pb" style="width:0%"></i></div><p class="muted small">Die Auswertung läuft auf dem Gerät. Das Video verlässt es nicht.</p></div>');
       try{rec.blob=await memBlob(rec.blob,rec.name)}catch(e){shell('<div class="stop"><b>Gespeichertes Video ist beschädigt.</b> Bitte das Video einmal neu hochladen. Danach klappt „Neu auswerten“.</div>');return}
-      try{rec.pose=await analyze(rec.blob,function(p){var b=$('#pb',ov);if(b){b.style.width=Math.round(p*100)+'%';$('#pt',ov).textContent='Körper wird erkannt … '+Math.round(p*100)+' %'}},function(s){var e=$('#pt',ov);if(e)e.textContent=s});await put('medien',rec);
+      try{rec.pose=await analyze(rec.blob,function(p){var b=$('#pb',ov);if(b){b.style.width=Math.round(p*100)+'%';$('#pt',ov).textContent='Körper wird erkannt … '+Math.round(p*100)+' %'}},function(s){var e=$('#pt',ov);if(e)e.textContent=s},t.k==='rueckenkratz');await put('medien',rec);
         /* iPhone/Safari: Nach dem Speichern ist das alte Blob-Objekt oft nicht mehr abspielbar (schwarzes Video). Frisch aus der Datenbank lesen. */
         var fresh=await get('medien',mid);if(fresh&&fresh.blob)rec=fresh}
       catch(e){shell('<div class="stop"><b>Auswertung nicht möglich.</b> '+esc(e&&e.message||e)+'<br>Trage den Wert von Hand ein.</div>');return}}
@@ -462,19 +528,20 @@ async function scanView(m,t,mid,done){
     var prev=(m.pose&&m.pose[t.k]&&m.pose[t.k].mid===mid)?m.pose[t.k].rows:{};
     /* Automatisch eintragen: jeder erkannte Wert geht sofort ins Feld. Korrektur bleibt möglich. */
     var nAuto=0;
-    rows.forEach(function(r){if(!r.f.length||!(r.val===r.val&&r.val!==''))return;
+    rows.forEach(function(r){if(r.noauto||!r.f.length||!(r.val===r.val&&r.val!==''))return;
       var p=prev[r.id];if(p&&(p.man||String(p.val)!==String(p.auto)||String(p.val)===String(r.val)))return;
-      var fk=(p&&p.field)||r.f.filter(function(x){var v=m.w[t.k+'.'+x];return v===undefined||String(v).trim()===''})[0]||r.f[0];
+      var fk=(p&&p.field)||(r.fixed?r.f[0]:null)||r.f.filter(function(x){var v=m.w[t.k+'.'+x];return v===undefined||String(v).trim()===''})[0]||r.f[0];
       store(r,String(r.val),fk);nAuto++});
     if(nAuto){put('messungen',m);prev=m.pose[t.k].rows;toast(nAuto===1?'Wert automatisch eingetragen':nAuto+' Werte automatisch eingetragen')}
     var h=(rows.some(function(r){return r.fn})?'<p class="hint">Falsches Bild gewählt? Schieb den Regler an deine Grenze (z. B. Stab kippt). Tipp dann „Grenze ist hier“.</p>':'')+'<div id="pl"></div><div class="row"><button id="pp" style="min-width:110px">▶ Abspielen</button><input type="range" id="ps" min="0" max="1000" value="0" style="flex:1;min-height:44px"></div>';
     if(det<F.length*.6)h+='<div class="stop"><b>Körper oft nicht erkannt</b> ('+det+' von '+F.length+' Bildern). Ganzer Körper im Bild, gutes Licht, Kamera ruhig.</div>';
     rows.forEach(function(r,i){var pv=prev[r.id],shown=pv&&pv.val!==undefined?pv.val:(r.val===r.val?r.val:'');
       h+='<div class="card stack" data-r="'+i+'"><div class="row" style="justify-content:space-between"><span class="eyebrow">'+esc(r.lab)+'</span>'+(r.val===r.val?'<button class="link" data-seek="'+i+'">Zum besten Bild</button>':'')+'</div>'+
-      '<div class="big">'+(r.val===r.val&&r.val!==''?esc(fmtVal(r)):'–')+'<small>'+esc(r.unit||'')+'</small></div>'+
+      '<div class="big'+(typeof r.val==='string'&&r.val?' word':'')+'">'+(r.val===r.val&&r.val!==''?esc(fmtVal(r)):'–')+'<small>'+esc(r.unit||'')+'</small></div>'+
       (r.sub?'<p class="muted small">'+esc(r.sub)+'</p>':'')+
       (r.val===r.val?'':'<p class="muted small">'+(r.miss?esc(r.miss):r.idle?'Diese Seite bewegt sich im Video nicht. Kein Wert, das Feld bleibt unverändert.':'Nicht sichtbar genug. Neues Video mit ganzem Körper aufnehmen.')+'</p>')+
       r.hints.map(function(x){return'<div class="hint">'+esc(x)+'</div>'}).join('')+
+      (t.k==='rueckenkratz'&&r.f.length?'<button class="full" data-tap="'+i+'">Fingerspitzen selbst antippen</button>':'')+
       (r.fn?'<button class="full" data-frame="'+i+'">Grenze ist hier: Wert vom aktuellen Bild</button>':'');
       if(r.f.length){var ctl=r.opts?'<select id="cv'+i+'">'+['']. concat(r.opts).map(function(o){return'<option'+(String(o)===String(shown)?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>':'<input id="cv'+i+'" inputmode="decimal" value="'+esc(shown)+'" autocomplete="off">';
         var fl=r.f.map(function(fk){var fd=t.fields.filter(function(x){return x.k===fk})[0];return'<option value="'+fk+'"'+(pv&&pv.field===fk?' selected':'')+'>'+esc(fd?fd.l:fk)+'</option>'}).join('');
@@ -493,9 +560,20 @@ async function scanView(m,t,mid,done){
     ov.querySelectorAll('[data-ok]').forEach(function(b){b.onclick=async function(){
       var i=+b.dataset.ok,r=rows[i],val=$('#cv'+i,ov).value,fk=($('#cf'+i,ov)||{value:r.f[0]}).value;
       store(r,val,fk,true);await put('messungen',m);toast('Gespeichert: '+val+(r.unit||''))}});
+    ov.querySelectorAll('[data-tap]').forEach(function(b){b.onclick=function(){
+      var i=+b.dataset.tap,r=rows[i],k=cmScale(F,ctx.H),px=pxScale(F,k,{w:S.w,h:S.h});
+      if(!(px===px)){toast('Kein Maßstab: Körper nicht erkannt');return}
+      v.pause();pp.textContent='▶ Abspielen';var host=$('#pl',ov),pts=[];host.style.position='relative';
+      var lay=document.createElement('div');lay.className='tap';host.appendChild(lay);host.scrollIntoView();toast('Tipp auf die erste Fingerspitze');
+      lay.onclick=async function(e){var bx=v.getBoundingClientRect(),sc=Math.min(bx.width/S.w,bx.height/S.h),
+        x=(e.clientX-bx.left-(bx.width-S.w*sc)/2)/sc,y=(e.clientY-bx.top-(bx.height-S.h*sc)/2)/sc,lb=lay.getBoundingClientRect();
+        var dot=document.createElement('i');dot.style.left=(e.clientX-lb.left)/lb.width*100+'%';dot.style.top=(e.clientY-lb.top)/lb.height*100+'%';lay.appendChild(dot);pts.push([x,y]);
+        if(pts.length<2){toast('Jetzt die zweite Fingerspitze');return}
+        lay.onclick=null;var cm=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1])*px,val=String(cm<2?0:Math.round(cm)),fk=($('#cf'+i,ov)||{value:r.f[0]}).value;
+        store(r,val,fk,true);await put('messungen',m);var inp=$('#cv'+i,ov);if(inp)inp.value=val;b.closest('[data-r]').querySelector('.big').firstChild.textContent=val;toast('Gespeichert: '+val+' cm');setTimeout(function(){lay.remove()},900)}}});
     ov.querySelectorAll('[data-frame]').forEach(function(b){b.onclick=async function(){
       var i=+b.dataset.frame,r=rows[i];v.pause();pp.textContent='▶ Abspielen';
-      var f=F[Math.max(0,Math.min(F.length-1,Math.round(v.currentTime*S.fps)))],vals=f&&f.lm?r.sides.map(function(s){return r.fn(f,SIDE[s])}).filter(function(x){return x===x}):[];
+      var f=F[Math.max(0,Math.min(F.length-1,Math.round(v.currentTime*S.fps)))],vals=f&&f.lm?r.sides.map(function(s){return r.fn(f,SIDE[s],S.w,S.h)}).filter(function(x){return x===x}):[];
       if(!vals.length){toast('In diesem Bild nichts erkannt');return}
       var val=String(Math.round(Math.max.apply(null,vals))),fk=($('#cf'+i,ov)||{value:r.f[0]}).value;
       store(r,val,fk,true);await put('messungen',m);var inp=$('#cv'+i,ov);if(inp)inp.value=val;b.closest('[data-r]').querySelector('.big').firstChild.textContent=val;toast('Gespeichert: '+val+(r.unit||''))}});
@@ -625,11 +703,11 @@ function recorder(t,onDone,fallback){
    (window.Figur&&Figur.has(t.k)?'<div class="pip" id="rpip"></div>':'')+
    '<div id="rc" style="position:absolute;top:30%;left:0;right:0;text-align:center;font:700 7rem var(--serif);color:#fff;text-shadow:0 2px 12px #000"></div></div>'+
    '<div style="padding:14px 18px max(14px,env(safe-area-inset-bottom));background:#111;display:flex;gap:10px;align-items:center">'+
-   '<select id="rf" style="width:auto;min-height:52px"><option value="user">Front</option><option value="environment">Rück</option></select><select id="rt" style="width:auto;min-height:52px"><option value="5">5 s</option><option value="10" selected>10 s</option><option value="15">15 s</option><option value="20">20 s</option></select>'+
+   '<select id="rf" style="width:auto;min-height:52px"><option value="user">Front</option><option value="environment">Rück</option></select><select id="rt" style="width:auto;min-height:52px"><option value="5">5 s</option><option value="10" selected>10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option></select>'+
    '<button class="primary" id="rgo" style="flex:1">Start</button><button id="rx">Abbrechen</button></div>';
   document.body.appendChild(ov);
   if($('#rpip',ov))Figur.mount($('#rpip',ov),t.k);
-  var face0=lsGet('cam-face')||'user';$('#rf',ov).value=face0;
+  var face0=lsGet('cam-face')||'user';$('#rf',ov).value=face0;$('#rt',ov).value='20';
   var stream=null,rec=null,chunks=[],timer=null,state='idle',closed=false,raf=0,pl=null,lastT=-1,rs=$('#rs',ov);
   rs.textContent='Kamera startet …';
   function close(){closed=true;cancelAnimationFrame(raf);clearInterval(timer);if(rec&&rec.state==='recording'){rec.onstop=null;rec.stop()}if(stream)stream.getTracks().forEach(function(x){x.stop()});ov.remove()}
@@ -661,7 +739,7 @@ function recorder(t,onDone,fallback){
     (function loop(){if(closed)return;fit();
       if(pl&&v.readyState>=2&&v.currentTime!==lastT&&v.videoWidth){lastT=v.currentTime;
         try{var f=pack(pl.detectForVideo(v,tsNext()),0);drawPose(cv,v,{w:v.videoWidth,h:v.videoHeight,fps:FPS,frames:[f]},rows,0);
-          if(state!=='rec'){var c=check(f);rs.textContent=c.msg;rs.style.background=c.ok?'rgba(181,71,27,.9)':'rgba(0,0,0,.6)'}}catch(e){}}
+          if(state!=='rec'){var c=check(f);if(cfg&&(cfg.pos||t.k==='lat'||t.k==='leahy')){var pm=t.k==='lat'?(latPos('a')(f)&&latPos('b')(f)):(cfg.pos||cfg.rows[0].pos)(f,v.videoWidth,v.videoHeight);c={ok:!pm,msg:pm||'Position passt ✓ Warte 1 s, dann bewegen. Am Ende 5 s halten.'}}rs.textContent=c.msg;rs.style.background=c.ok?'rgba(181,71,27,.9)':'rgba(0,0,0,.6)'}}catch(e){}}
       raf=requestAnimationFrame(loop)})();
     $('#rgo',ov).onclick=function(){
       if(state==='rec'){rec.stop();return}
