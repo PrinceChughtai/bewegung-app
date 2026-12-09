@@ -41,6 +41,7 @@ function ground(J){var m=1e9,cot=J.F&&J.F.cot;for(var k in J){if(cot&&/^(el|wr|h
   var o={};for(k in J)o[k]=[J[k][0],J[k][1]-m,J[k][2]];return o}
 function lerpP(a,b,t){var o={},k;for(k in a)o[k]=a[k];for(k in b)o[k]=b[k];for(k in o)o[k]=(a[k]||0)+((b[k]||0)-(a[k]||0))*t;return o}
 function ease(t){return t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2}
+function sm(a,b,x){var t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
 function ext(a,b){var o={},k;for(k in a)o[k]=a[k];for(k in b)o[k]=b[k];return o}
 
 /* ---------- Grundhaltungen ---------- */
@@ -50,7 +51,7 @@ var LANGSITZ={hfL:90,hfR:90,haL:6,haR:6,saL:12,saR:12,sfL:20,sfR:20,efL:15,efR:1
 var LIEGEN={pitch:-90,saL:8,saR:8,afL:-25,afR:-25};
 
 /* ---------- Vorführungen pro Test ---------- */
-/* Felder: view Kamera-Winkel, hl Muskelgruppen, keys Stufen {p Pose, c Text, side L/R, hl, nowall}.
+/* Felder: view Kamera-Winkel, hl Muskelgruppen, muscle 1 = echte Muskeln (BodyParts3D) in durchsichtiger Haut, keys Stufen {p Pose, c Text, side L/R, hl, nowall}.
    sides:'L'|'R' = Stufen gelten für diese Seite. Die andere Seite entsteht gespiegelt (zuerst rechts, dann links).
    stick 'hand' = Stab in der Hand der aktiven Seite, 'both' = beide Hände. box {at:i} = Kiste unter der Ferse aus Stufe i. */
 var DEMO={
@@ -89,7 +90,7 @@ var DEMO={
  graetsche:{view:35,vp:30,hl:['trunk'],keys:[
   {p:ext(LANGSITZ,{hyL:42,hyR:42,haL:0,haR:0}),c:'Beine weit grätschen, dann ein Stück zurück.'},
   {p:ext(LANGSITZ,{hyL:42,hyR:42,haL:0,haR:0,tf:65,nf:25,sfL:80,sfR:80}),c:'Nach vorn beugen. Rücken darf rund werden. Abstand Stirn zum Boden messen.'}]},
- hocke:{view:90,hl:['legL','legR'],keys:[
+ hocke:{view:90,hl:['legL','legR'],muscle:1,keys:[
   {p:ext(STAND,{haL:8,haR:8,hrL:-15,hrR:-15}),c:'Füße schulterbreit, Spitzen leicht nach außen.'},
   {p:ext(STAND,{tf:35,hfL:115,hfR:115,kfL:140,kfR:140,afL:-25,afR:-25,haL:14,haR:14,hrL:-15,hrR:-15,sfL:60,sfR:60,efL:30,efR:30}),c:'Tief in die Hocke. Fersen bleiben unten. Halten.'}]},
  laengs:{view:90,hl:['legL','legR'],blocks:1,sides:'L',sideLab:{L:'Links vorn',R:'Rechts vorn'},keys:[
@@ -170,10 +171,12 @@ function mount(host,k,opt){
     if(paused)t0=now-(paused);
     var mode=window.Muskel?Muskel.state():'failed';
     if(mode==='loading'){t0=now;raf=requestAnimationFrame(frame);return}
+    /* Echte Muskeln nur bei Tests mit muscle; bis sie da sind (oder bei Fehler) bleibt die Figur wie bisher */
+    var mus=false;if(mode==='ready'){if(d.muscle&&Muskel.musState()==='idle')Muskel.loadMuscles();mus=!!d.muscle&&Muskel.musState()==='ready';Muskel.muscles(mus);cv.style.background=mus?'#0F2A21':''}
     if(fitted!==mode)fit(mode);
     var time=Math.max(0,(now-t0)/1000);
     if(stopAt!==null&&!paused&&time>=stopAt){paused=stopAt*1000;t0=now-paused;time=stopAt;stopAt=null;if(opt.onstate)opt.onstate(false)}
-    var st=poseAt(time),J=joints(st.p),solid=mode==='ready';
+    var st=poseAt(time),J=joints(st.p),solid=mode==='ready';st.mus=mus;
     /* Stufen mit eigener Kamera (v), damit seitliche Bewegungen sichtbar sind */
     if(!moved){var kv=chosen?undefined:K[st.i].v,want=(d.sides&&st.side!==d.sides?-1:1)*(kv!==undefined?kv:vbase)*D;cam.yaw+=(want-cam.yaw)*.12}
     if(capEl&&st.i!==lastCap){lastCap=st.i;capEl.textContent=label(K[st.i])}
@@ -219,7 +222,7 @@ function mount(host,k,opt){
   function drawSolid(c,w,h,dpr,J,st,dist,foc){
     var shapes=[];function col(t,a){var m=[0,1,2].map(function(i){return bgc[i]+(ink[i]-bgc[i])*t});m.push(a===undefined?1:a);return m}
     var ring=[];for(var r=.25;r<=1;r+=.25)for(var a=0;a<48;a++)[a,a+1].forEach(function(k){var an=k/48*Math.PI*2;ring.push(tgt[0]+Math.cos(an)*r,0,tgt[2]+Math.sin(an)*r)});
-    shapes.push({v:ring,line:1,color:col(.14),soft:1});
+    shapes.push({v:ring,line:1,color:st.mus?[243,240,228,.18]:col(.14),soft:1});
     var sx=0,sz=0,n=0,sr=.1,k;for(k in J){sx+=J[k][0];sz+=J[k][2];n++}sx/=n;sz/=n;for(k in J)sr=Math.max(sr,Math.hypot(J[k][0]-sx,J[k][2]-sz)*.8);
     var sh=[];for(var i=0;i<32;i++){var a1=i/32*Math.PI*2,a2=(i+1)/32*Math.PI*2;sh.push(sx,.001,sz,sx+Math.cos(a1)*sr,.001,sz+Math.sin(a1)*sr*.7,sx+Math.cos(a2)*sr,.001,sz+Math.sin(a2)*sr*.7)}
     shapes.push({v:sh,color:[0,0,0,dark?.25:.07],soft:1});
@@ -238,8 +241,13 @@ function mount(host,k,opt){
       [[0,T,0],[0,0,T],[T,0,0]].forEach(function(o){[e1,e2,add(e2,o),e1,add(e2,o),add(e1,o)].forEach(function(p){tri.push(p[0]-o[0]/2,p[1]-o[1]/2,p[2]-o[2]/2)})});
       shapes.push({v:tri,color:col(.75)})}
     if(d.wall&&!st.nowall){var zw=Math.min(J.pel[2],J.neck[2],J.head[2])-.1;box(-.55,.55,0,1.1,zw-.03,zw,1)}
-    var img=Muskel.render({w:w,h:h,dpr:dpr,hl:st.hl,acc:acc,shapes:shapes,cam:{yaw:cam.yaw,pitch:cam.pitch,tgt:tgt,dist:dist,foc:foc}});
-    c.drawImage(img,0,0,w,h)}
+    var muscle;if(st.mus){var dp=Math.min(1,(st.p.kfL||0)/140); /* Tiefe der Hocke aus dem Kniewinkel */
+      muscle={work:{glute:sm(.35,1,dp),quad:sm(.3,.95,dp)},ghost:.22,base:[.5,.14,.12]}}
+    var img=Muskel.render({w:w,h:h,dpr:dpr,hl:muscle?[]:st.hl,acc:muscle?[242,194,48]:acc,muscle:muscle,shapes:shapes,cam:{yaw:cam.yaw,pitch:cam.pitch,tgt:tgt,dist:dist,foc:foc}});
+    c.drawImage(img,0,0,w,h);
+    if(muscle){ /* Namensnennung CC BY 4.0 */
+      c.font='10px system-ui,sans-serif';c.fillStyle='rgba(243,240,228,.75)';var cr=['Muskeln: BodyParts3D © DBCLS','CC BY 4.0'];if(c.measureText(cr.join(' · ')).width<w-12)cr=[cr.join(' · ')];
+      cr.forEach(function(t,i){c.fillText(t,6,h-6-(cr.length-1-i)*12)})}}
   raf=requestAnimationFrame(frame);
   return{
     view:function(deg){vbase=deg;moved=false;chosen=true;cam.yaw=(d.sides&&lastSide&&lastSide!==d.sides?-1:1)*deg*D;cam.pitch=(d.vp||12)*D},
