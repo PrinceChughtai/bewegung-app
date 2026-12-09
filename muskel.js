@@ -139,7 +139,37 @@ function pose(F){
     var gp=grip(Dm,pos,S);J['gp'+S]=[gp.c[0]*s,gp.c[1]*s-min,gp.c[2]*s];Object.defineProperty(J,'gd'+S,{value:gp.d});
     J['hp'+S]=at('thigh'+l);J['kn'+S]=at('calf'+l);J['an'+S]=at('foot'+l);J['to'+S]=at('ball_leaf'+l)});
   M.parts.forEach(function(P){for(var k=1;k<P.n*3;k+=3)P.out[k]-=min});
+  if(musOn&&MU)skinMus(mats,s,min);
   return J}
+
+/* ---------- Muskeln (BodyParts3D, CC BY 4.0): 4 Gelenke je Punkt, Gewichte von der Haut übernommen, gleiche Matrizen wie die Haut ---------- */
+var MU=null,musOn=false,musState='idle';
+function buildMus(meta,bin){
+  var sz=meta.sizes,o1=sz[0],o2=o1+sz[1],o3=o2+sz[2],pos=new Int16Array(bin.slice(0,o1)),nor=new Int8Array(bin.slice(o1,o2)),jw=new Uint8Array(bin.slice(o2,o3)),idx=new Uint16Array(bin.slice(o3,o3+sz[3])),sc=1/meta.scale;
+  
+  var parts=meta.parts.map(function(p){var n=p.nv,v0=p.vo,P={name:p.name,grp:p.group,side:p.side,n:n,nt:p.nt,pos:new Float32Array(n*3),nor:new Float32Array(n*3),j:new Uint8Array(n*4),w:new Float32Array(n*4),
+      out:new Float32Array(n*3),on:new Float32Array(n*3),idx:idx.subarray(p.io,p.io+p.nt*3)};
+    for(var k=0;k<n;k++){var q=v0+k;for(var c=0;c<3;c++){P.pos[k*3+c]=pos[q*3+c]*sc;P.nor[k*3+c]=nor[q*3+c]/127}
+      for(c=0;c<4;c++){P.j[k*4+c]=jw[q*8+c];P.w[k*4+c]=jw[q*8+4+c]/255}}
+    return P});
+  MU={parts:parts,meta:meta};
+  parts.forEach(function(P){P.vao=gl.createVertexArray();gl.bindVertexArray(P.vao);
+    function at(i,b){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0)}
+    P.bp=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,P.bp);gl.bufferData(gl.ARRAY_BUFFER,P.out,gl.DYNAMIC_DRAW);at(0,P.bp);
+    P.bn=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,P.bn);gl.bufferData(gl.ARRAY_BUFFER,P.on,gl.DYNAMIC_DRAW);at(1,P.bn);
+    var ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,P.idx,gl.STATIC_DRAW)});
+  gl.bindVertexArray(null)}
+function skinMus(mats,s,min){
+  MU.parts.forEach(function(P){var p=P.pos,q=P.nor,o=P.out,on=P.on;
+    for(var k=0;k<P.n;k++){var x=p[k*3],y=p[k*3+1],z=p[k*3+2],nx=q[k*3],ny=q[k*3+1],nz=q[k*3+2],X=0,Y=0,Z=0,A=0,B=0,C=0;
+      for(var i=0;i<4;i++){var wt=P.w[k*4+i];if(!wt)continue;var m=mats[P.j[k*4+i]];if(!m)continue;var R=m.R,t=m.t;
+        X+=wt*(R[0]*x+R[1]*y+R[2]*z+t[0]);Y+=wt*(R[3]*x+R[4]*y+R[5]*z+t[1]);Z+=wt*(R[6]*x+R[7]*y+R[8]*z+t[2]);
+        A+=wt*(R[0]*nx+R[1]*ny+R[2]*nz);B+=wt*(R[3]*nx+R[4]*ny+R[5]*nz);C+=wt*(R[6]*nx+R[7]*ny+R[8]*nz)}
+      o[k*3]=X*s;o[k*3+1]=Y*s-min;o[k*3+2]=Z*s;on[k*3]=A;on[k*3+1]=B;on[k*3+2]=C}})}
+var mainP;
+function loadMus(){if(musState!=='idle')return mainP;musState='loading';var b2=base.replace(/model\/$/,'muskeln/');
+  return mainP.then(function(){if(state!=='ready')throw new Error('Figur fehlt');return Promise.all([fetch(b2+'muskeln.json').then(function(r){if(!r.ok)throw new Error('muskeln.json');return r.json()}),fetch(b2+'muskeln.bin').then(function(r){if(!r.ok)throw new Error('muskeln.bin');return r.arrayBuffer()})])})
+   .then(function(r){buildMus(r[0],r[1]);musState='ready';musOn=true}).catch(function(e){musState='failed';console.warn('Muskeln nicht geladen:',e.message||e)})}
 
 /* ---------- WebGL ---------- */
 var CAM='uniform vec3 uT;uniform vec2 uYaw,uPit,uSize;uniform float uDist,uFoc;'+
@@ -148,14 +178,14 @@ var CAM='uniform vec3 uT;uniform vec2 uYaw,uPit,uSize;uniform float uDist,uFoc;'
 var VS='#version 300 es\nin vec3 p,n;in vec2 uv,ex;out vec3 vP,vN;out vec2 vU,vE;'+CAM+
  'vec3 rot(vec3 a){float x=uYaw.x*a.x+uYaw.y*a.z,z=-uYaw.y*a.x+uYaw.x*a.z;return vec3(x,uPit.x*a.y-uPit.y*z,uPit.y*a.y+uPit.x*z);}'+
  'void main(){gl_Position=proj(p);vP=rot(p);vN=rot(n);vU=uv;vE=ex;}';
-var FS='#version 300 es\nprecision highp float;in vec3 vP,vN;in vec2 vU,vE;out vec4 o;uniform sampler2D uTex,uNor;uniform vec3 uAcc;uniform int uKind;'+
+var FS='#version 300 es\nprecision highp float;in vec3 vP,vN;in vec2 vU,vE;out vec4 o;uniform sampler2D uTex,uNor;uniform vec3 uAcc,uMC;uniform float uAl,uHi;uniform int uKind;'+
  'void main(){vec3 N=normalize(vN);vec3 base;'+
  'if(uKind==0){base=texture(uTex,vU).rgb;vec3 m=texture(uNor,vU).xyz*2.-1.;vec3 q1=dFdx(vP),q2=dFdy(vP);vec2 s1=dFdx(vU),s2=dFdy(vU);'+
  'vec3 a=cross(q2,N),b=cross(N,q1);vec3 T=a*s1.x+b*s2.x,B=a*s1.y+b*s2.y;float k=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));'+
  'N=normalize(mat3(T*k,-B*k,N)*vec3(m.xy*1.3,m.z));if(vE.y>.5)base=vec3(.13,.14,.16);base=mix(base,uAcc*(.55+.7*dot(base,vec3(.33))),vE.x*.62);}'+
- 'else if(uKind==1){base=texture(uTex,vU).rgb;}else{base=vec3(.12,.08,.06);}'+
+ 'else if(uKind==1){base=texture(uTex,vU).rgb;}else if(uKind==3){base=mix(uMC,uAcc,uHi);N=normalize(N)*(gl_FrontFacing?1.:-1.);}else{base=vec3(.12,.08,.06);}'+
  'float key=max(dot(N,normalize(vec3(-.45,.55,.7))),0.),fill=max(dot(N,normalize(vec3(.8,.1,.35))),0.),rim=pow(1.-abs(N.z),3.);'+
- 'o=vec4(base*(.38+.72*key+.22*fill)+rim*.12,1.);}';
+ 'vec3 c=base*(.38+.72*key+.22*fill)+rim*.12;if(uKind==3)c+=uHi*.12*base;float al=uAl;if(uAl<.99&&uKind==0){float r2=pow(1.-abs(N.z),2.);c+=r2*vec3(.55,.62,.55);al=min(1.,uAl+r2*.5);}o=vec4(c*al,al);}';
 var VS2='#version 300 es\nin vec3 p;'+CAM+'void main(){gl_Position=proj(p);}';
 var FS2='#version 300 es\nprecision mediump float;uniform vec4 uC;out vec4 o;void main(){o=uC;}';
 
@@ -195,18 +225,23 @@ function render(o){
   /* Figur */
   var u=cam(prog);gl.uniform1i(u('uTex'),0);gl.uniform1i(u('uNor'),1);gl.uniform3f(u('uAcc'),o.acc[0]/255,o.acc[1]/255,o.acc[2]/255);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,T.nor);gl.activeTexture(gl.TEXTURE0);
-  var key=o.hl.join();
+  var key=o.hl.join(),mus=o.muscle&&MU&&musOn;
+  gl.uniform1f(u('uAl'),1);gl.uniform1f(u('uHi'),0);
+  if(mus){var wk=o.muscle.work||{},base0=o.muscle.base||[.5,.15,.13];gl.uniform1i(u('uKind'),3);
+    MU.parts.forEach(function(P){gl.bindVertexArray(P.vao);gl.bindBuffer(gl.ARRAY_BUFFER,P.bp);gl.bufferSubData(gl.ARRAY_BUFFER,0,P.out);gl.bindBuffer(gl.ARRAY_BUFFER,P.bn);gl.bufferSubData(gl.ARRAY_BUFFER,0,P.on);
+      gl.uniform3f(u('uMC'),base0[0],base0[1],base0[2]);gl.uniform1f(u('uHi'),wk[P.grp]||0);gl.drawElements(gl.TRIANGLES,P.idx.length,gl.UNSIGNED_SHORT,0)});
+    gl.uniform1f(u('uHi'),0);gl.uniform1f(u('uAl'),o.muscle.ghost===undefined?.28:o.muscle.ghost);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK)}
   M.parts.forEach(function(P){var body=P.mat==='MI_Superhero_Male',eye=P.mat==='MI_Eyes';
     gl.bindVertexArray(P.vao);
     if(P.key!==key){P.key=key;for(var k=0;k<P.n;k++){var s=0;o.hl.forEach(function(h){s+=P.grp[k][h]||0});P.extra[k*2]=body?Math.min(1,s):0}gl.bindBuffer(gl.ARRAY_BUFFER,P.be);gl.bufferSubData(gl.ARRAY_BUFFER,0,P.extra)}
     gl.bindBuffer(gl.ARRAY_BUFFER,P.bp);gl.bufferSubData(gl.ARRAY_BUFFER,0,P.out);gl.bindBuffer(gl.ARRAY_BUFFER,P.bn);gl.bufferSubData(gl.ARRAY_BUFFER,0,P.on);
     gl.uniform1i(u('uKind'),body?0:eye?1:2);gl.bindTexture(gl.TEXTURE_2D,eye?T.eye:T.skin);
     gl.drawElements(gl.TRIANGLES,P.idx.length,P.type,0)});
-  gl.bindVertexArray(null);
+  gl.bindVertexArray(null);if(mus){gl.depthMask(true);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE)}
   return cv}
 
-Promise.all([get('man.gltf','json'),get('man.bin','arrayBuffer'),Promise.all(['skin.jpg','normal.jpg','eye.jpg'].map(img))])
+mainP=Promise.all([get('man.gltf','json'),get('man.bin','arrayBuffer'),Promise.all(['skin.jpg','normal.jpg','eye.jpg'].map(img))])
  .then(function(r){build(r[0],r[1],r[2]);init();state='ready'})
  .catch(function(e){state='failed';console.warn('Muskelfigur nicht geladen:',e.message||e)});
-window.Muskel={state:function(){return state},pose:pose,render:render};
+window.Muskel={state:function(){return state},pose:pose,render:render,loadMuscles:loadMus,musState:function(){return musState},muscles:function(on){musOn=!!on&&musState==='ready'}};
 })();

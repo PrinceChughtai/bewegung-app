@@ -1,6 +1,6 @@
 /* Service Worker: App-Hülle + Modell cachen, offline nutzbar. */
-var V='bewegung-v19';
-var CORE=['./','index.html','figur.js','muskel.js','model/man.gltf','model/man.bin','model/skin.jpg','model/normal.jpg','model/eye.jpg','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
+var V='bewegung-v20';
+var CORE=['./','index.html','figur.js','muskel.js','muskel-hocke.html','muskeln/muskeln.json','muskeln/muskeln.bin','model/man.gltf','model/man.bin','model/skin.jpg','model/normal.jpg','model/eye.jpg','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
  'mp/vision_bundle.mjs','mp/wasm/vision_wasm_internal.js','mp/wasm/vision_wasm_internal.wasm',
  'mp/wasm/vision_wasm_nosimd_internal.js','mp/wasm/vision_wasm_nosimd_internal.wasm','mp/pose_landmarker_full.task','mp/hand_landmarker.task'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(CORE)}).then(function(){return self.skipWaiting()}))});

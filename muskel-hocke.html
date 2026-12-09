@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hocke – Muskeln (Prototyp)</title>
+<style>
+:root{--bg:#0F2A21;--ink:#F3F0E4;--hi:#F2C230;--mute:#9DB5A8}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,Segoe UI,Roboto,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{padding:14px 18px 0}
+h1{margin:0;font-size:22px;font-weight:700}
+#cap{margin:4px 0 0;color:var(--mute);font-size:15px;min-height:1.35em}
+#stage{flex:1;min-height:0;position:relative}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:0 18px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:50%;background:#7F2621;display:inline-block}
+.legend i.on{background:var(--hi)}
+#ctl{display:flex;gap:12px;align-items:center;padding:10px 18px}
+#ctl button{background:var(--hi);color:#1A1A14;border:0;border-radius:12px;font:700 16px system-ui;padding:12px 18px;min-width:96px}
+#ctl input{flex:1;accent-color:var(--hi);height:32px}
+footer{padding:0 18px 12px;font-size:12px;color:var(--mute)}
+body.still #ctl{display:none}
+</style>
+</head>
+<body>
+<header><h1>Hocke – Muskeln</h1><p id="cap">Lädt …</p></header>
+<div id="stage"><canvas id="cv"></canvas><div id="msg">Lädt …</div></div>
+<div class="legend"><span><i class="on"></i>arbeitet: Gesäß, Quadrizeps</span><span><i></i>stützt: Beinbeuger, Adduktoren, Wade</span></div>
+<div id="ctl"><button id="play">❚❚</button><input id="dep" type="range" min="0" max="100" value="0" aria-label="Tiefe der Hocke"></div>
+<footer id="foot">Muskelmodell: BodyParts3D, © The Database Center for Life Science, CC BY 4.0 (<a style="color:inherit" href="https://creativecommons.org/licenses/by/4.0/">Lizenz</a>) · Figur: Quaternius, CC0 · <span id="info"></span></footer>
+<script src="muskel.js"></script>
+<script src="figur.js"></script>
+<script>
+(function(){
+'use strict';
+var T0=performance.now(),D=Math.PI/180,cv=document.getElementById('cv'),cap=document.getElementById('cap'),msg=document.getElementById('msg'),info=document.getElementById('info'),dep=document.getElementById('dep'),play=document.getElementById('play');
+var H=location.hash.slice(1).split('&').reduce(function(o,s){var a=s.split('=');if(a[0])o[a[0]]=a[1];return o},{});
+var fixed=H.d!==undefined,depth=fixed?+H.d:0,cam={yaw:(H.yaw!==undefined?+H.yaw:55)*D,pitch:(H.pit!==undefined?+H.pit:9)*D},playing=!fixed,t0=performance.now(),loadMs=null,drag=null,dirty=true;
+if(fixed||H.still)document.body.classList.add('still');
+var K=Figur.DEMO.hocke.keys,A=K[0].p,B=K[1].p;
+function lerpP(a,b,t){var o={},k;for(k in a)o[k]=a[k];for(k in b)o[k]=b[k];for(k in o)o[k]=(a[k]||0)+((b[k]||0)-(a[k]||0))*t;return o}
+function sm(a,b,x){var t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
+cv.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY,yaw:cam.yaw,pitch:cam.pitch};cv.setPointerCapture(e.pointerId);playing=playing&&!fixed});
+cv.addEventListener('pointermove',function(e){if(!drag)return;cam.yaw=drag.yaw+(e.clientX-drag.x)*.012;cam.pitch=Math.max(-.2,Math.min(1.2,drag.pitch+(e.clientY-drag.y)*.008));dirty=true});
+cv.addEventListener('pointerup',function(){drag=null});cv.addEventListener('pointercancel',function(){drag=null});
+play.onclick=function(){playing=!playing;play.textContent=playing?'❚❚':'▶';t0=performance.now();dirty=true};
+dep.oninput=function(){playing=false;play.textContent='▶';depth=dep.value/100;dirty=true};
+function acc(){return[242,194,48]}
+function shapes(tgt){var s=[],ring=[];for(var r=.3;r<=1.2;r+=.3)for(var a=0;a<48;a++)[a,a+1].forEach(function(k){var an=k/48*Math.PI*2;ring.push(Math.cos(an)*r,0,Math.sin(an)*r)});
+  s.push({v:ring,line:1,color:[243,240,228,.18],soft:1});
+  var sh=[];for(var i=0;i<32;i++){var a1=i/32*Math.PI*2,a2=(i+1)/32*Math.PI*2;sh.push(0,.001,-.02,Math.cos(a1)*.4,.001,-.02+Math.sin(a1)*.3,Math.cos(a2)*.4,.001,-.02+Math.sin(a2)*.3)}
+  s.push({v:sh,color:[0,0,0,.35],soft:1});return s}
+function frame(now){
+  requestAnimationFrame(frame);
+  if(Muskel.state()==='failed'||Muskel.musState()==='failed'){msg.textContent='Muskelmodell nicht geladen (WebGL2 nötig).';return}
+  if(Muskel.state()!=='ready'){return}
+  if(Muskel.musState()==='idle'){Muskel.loadMuscles();return}
+  if(Muskel.musState()!=='ready')return;
+  if(loadMs===null){loadMs=Math.round(performance.now()-T0);msg.style.display='none';info.textContent='geladen in '+loadMs+' ms'}
+  if(playing){var t=((now-t0)/1000)%6,u=t<1.2?0:t<2.8?(t-1.2)/1.6:t<4.0?1:t<5.6?1-(t-4.0)/1.6:0;depth=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;dep.value=Math.round(depth*100);dirty=true}
+  if(!dirty)return;dirty=false;
+  var w=cv.clientWidth,h=cv.clientHeight,dpr=H.dpr?+H.dpr:Math.min(2,window.devicePixelRatio||1);
+  if(!w||!h)return;
+  var p=lerpP(A,B,depth),F=Figur.fk(p).F,J=Muskel.pose(F);
+  var rad=.54-.12*depth,tgt=[(J.pel[0]+J.head[0]+J.anL[0]+J.anR[0])/4,.50-.19*depth,(J.pel[2]+J.head[2]+J.anL[2]+J.anR[2])/4],dist=rad*3.2,foc=Math.min(w,h)*.56/rad*dist;
+  if(H.ty!==undefined)tgt[1]=+H.ty;if(H.z)foc*=+H.z;if(w>h*1.1){foc=h*.56/rad*dist*(H.z?+H.z:1)}
+  var work={glute:sm(.35,1,depth),quad:sm(.3,.95,depth)};
+  var img=Muskel.render({w:w,h:h,dpr:dpr,hl:[],acc:acc(),shapes:shapes(tgt),muscle:{work:work,ghost:.22,base:[.5,.14,.12]},cam:{yaw:cam.yaw,pitch:cam.pitch,tgt:tgt,dist:dist,foc:foc}});
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);var c=cv.getContext('2d');c.drawImage(img,0,0,cv.width,cv.height);
+  cap.textContent=depth<.15?'Stehen. Füße schulterbreit.':depth<.7?'Runter. Gesäß und Oberschenkel vorn beginnen zu arbeiten.':'Tief. Gesäß und Quadrizeps arbeiten am stärksten.';
+  window.__depth=depth;window.__ready=true;document.title='Hocke – Muskeln ('+Math.round(depth*100)+'%)'}
+requestAnimationFrame(frame);
+window.__app={setDepth:function(d){playing=false;depth=d;dirty=true},cam:cam};
+})();
+</script>
+</body>
+</html>
