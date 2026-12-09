@@ -229,7 +229,7 @@ function render(o){
   gl.uniform1f(u('uAl'),1);gl.uniform1f(u('uHi'),0);
   if(mus){var wk=o.muscle.work||{},base0=o.muscle.base||[.5,.15,.13];gl.uniform1i(u('uKind'),3);
     MU.parts.forEach(function(P){gl.bindVertexArray(P.vao);gl.bindBuffer(gl.ARRAY_BUFFER,P.bp);gl.bufferSubData(gl.ARRAY_BUFFER,0,P.out);gl.bindBuffer(gl.ARRAY_BUFFER,P.bn);gl.bufferSubData(gl.ARRAY_BUFFER,0,P.on);
-      gl.uniform3f(u('uMC'),base0[0],base0[1],base0[2]);gl.uniform1f(u('uHi'),wk[P.grp]||0);/* Gesäß liegt außen: Tiefen-Vorrang, sonst zackige Schnittkante mit Beinbeuger/Adduktoren */gl.uniform1f(u('uBias'),P.name==='gluteus maximus'?.035:P.name==='gluteus medius'?.012:0);gl.drawElements(gl.TRIANGLES,P.idx.length,gl.UNSIGNED_SHORT,0)});
+      gl.uniform3f(u('uMC'),base0[0],base0[1],base0[2]);gl.uniform1f(u('uHi'),wk[P.grp+P.side]||wk[P.grp]||0);/* Gesäß liegt außen: Tiefen-Vorrang, sonst zackige Schnittkante mit Beinbeuger/Adduktoren */gl.uniform1f(u('uBias'),P.name==='gluteus maximus'?.035:P.name==='gluteus medius'?.012:0);gl.drawElements(gl.TRIANGLES,P.idx.length,gl.UNSIGNED_SHORT,0)});
     gl.uniform1f(u('uBias'),0);gl.uniform1f(u('uHi'),0);gl.uniform1f(u('uAl'),o.muscle.ghost===undefined?.28:o.muscle.ghost);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK)}
   M.parts.forEach(function(P){var body=P.mat==='MI_Superhero_Male',eye=P.mat==='MI_Eyes';
     gl.bindVertexArray(P.vao);

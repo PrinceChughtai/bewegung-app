@@ -50,8 +50,12 @@ var BANK={hfL:90,hfR:90,kfL:90,kfR:90,haL:9,haR:9,saL:7,saR:7,efL:12,efR:12};
 var LANGSITZ={hfL:90,hfR:90,haL:6,haR:6,saL:12,saR:12,sfL:20,sfR:20,efL:15,efR:15,afL:-10,afR:-10};
 var LIEGEN={pitch:-90,saL:8,saR:8,afL:-25,afR:-25};
 
+/* ---------- Gelb je Muskelgruppe (gedehnt oder arbeitend), aus der aktuellen Pose ---------- */
+function v(p,k){return p[k]||0}
+function both(p,fn){var o={};['L','R'].forEach(function(S){var w=fn(function(k){return v(p,k+S)});for(var g in w)o[g+S]=w[g]});return o}
+
 /* ---------- Vorführungen pro Test ---------- */
-/* Felder: view Kamera-Winkel, hl Muskelgruppen, muscle 1 = echte Muskeln (BodyParts3D) in durchsichtiger Haut, keys Stufen {p Pose, c Text, side L/R, hl, nowall}.
+/* Felder: view Kamera-Winkel, hl Muskelgruppen, muscle = echte Muskeln (BodyParts3D) in durchsichtiger Haut: Funktion Pose → Gelb-Stärke 0–1 je Gruppe (glute, quad, add, ham, calf; mit L/R nur eine Seite), legend Text dazu, keys Stufen {p Pose, c Text, side L/R, hl, nowall}.
    sides:'L'|'R' = Stufen gelten für diese Seite. Die andere Seite entsteht gespiegelt (zuerst rechts, dann links).
    stick 'hand' = Stab in der Hand der aktiven Seite, 'both' = beide Hände. box {at:i} = Kiste unter der Ferse aus Stufe i. */
 var DEMO={
@@ -73,30 +77,44 @@ var DEMO={
  aussenrot:{view:20,hl:['armR'],sides:'R',keys:[
   {p:{tf:3,hfR:135,kfR:110,hyR:10,hfL:80,hyL:50,kfL:130,hrL:-80,sfR:68,saR:-12,efR:110,srR:0,saL:15,sfL:25,efL:30},c:'Auf den Boden setzen. Ein Knie aufstellen, das andere Bein liegt. Ellbogen aufs Knie, Unterarm senkrecht.'},
   {p:{tf:3,hfR:135,kfR:110,hyR:10,hfL:80,hyL:50,kfL:130,hrL:-80,sfR:68,saR:-12,efR:110,srR:-45,saL:15,sfL:25,efL:30},c:'Unterarm nach hinten drehen. Ellbogen bleibt liegen. Von vorn messen.'}]},
- zehen:{view:90,hl:['armL','armR','trunk'],keys:[
+ zehen:{muscle:function(p){var t=v(p,'tf');return{ham:sm(15,90,t),glute:.7*sm(55,115,t),calf:.7*sm(45,115,t)}},
+  legend:'Gelb = wird gedehnt (Beinbeuger, Gesäß, Wade). Rot = übrige Muskeln.',
+  view:90,hl:['armL','armR','trunk'],keys:[
   {p:ext(STAND,{saL:0,saR:0}),c:'Füße zusammen, Knie gestreckt.'},
   {p:ext(STAND,{tf:60,nf:10,sfL:22,sfR:22,saL:0,saR:0,efL:0,efR:0}),c:'Hände an den Beinen nach unten gleiten lassen.'},
   {p:ext(STAND,{tf:115,nf:20,sfL:105,sfR:105,saL:0,saR:0,efL:0,efR:0}),c:'Tiefsten Punkt merken: Knie, Schienbein, Fuß oder Boden.'}]},
- bein:{view:90,hl:['legR'],wall:1,keys:[
+ bein:{muscle:function(p){var t=v(p,'tf');return both(p,function(q){var h=q('hf');return{quad:sm(15,75,h),ham:sm(15,85,h+t),calf:.6*sm(60,115,t)}})},
+  legend:'Gelb = arbeitet oder wird gedehnt: Quadrizeps hebt das Bein, Beinbeuger und Wade werden lang. Rot = übrige Muskeln.',
+  view:90,hl:['legR'],wall:1,keys:[
   {p:STAND,c:'Aktiv: Rücken an die Wand. Aufrecht stehen.',side:'R'},
   {p:ext(STAND,{hfR:75,afR:-10}),c:'Bein gestreckt so hoch wie möglich heben. Winkel messen.',side:'R'},
   {p:STAND,c:'Aktiv: Rücken an die Wand. Aufrecht stehen.',side:'L',hl:['legL']},
   {p:ext(STAND,{hfL:75,afL:-10}),c:'Bein gestreckt so hoch wie möglich heben. Winkel messen.',side:'L',hl:['legL']},
   {p:ext(STAND,{saL:0,saR:0}),c:'Passiv: frei stehen, Füße zusammen.',hl:['legL','legR'],nowall:1},
   {p:ext(STAND,{tf:115,nf:20,sfL:105,sfR:105,saL:0,saR:0,efL:0,efR:0}),c:'Knie gestreckt nach vorn beugen. Winkel messen. Lücke = passiv minus aktiv.',hl:['legL','legR'],nowall:1}]},
- schneider:{view:0,vp:25,hl:['legL','legR'],wall:1,keys:[
+ schneider:{muscle:function(p){return both(p,function(q){return{add:sm(20,50,q('hy'))}})},
+  legend:'Gelb = wird gedehnt (Adduktoren, innen am Oberschenkel). Rot = übrige Muskeln.',
+  view:0,vp:25,hl:['legL','legR'],wall:1,keys:[
   {p:{hfL:115,hfR:115,hyL:30,hyR:30,kfL:145,kfR:145,hrL:-50,hrR:-50,saL:22,saR:22,sfL:5,sfR:5,efL:10,efR:10},c:'Rücken an die Wand. Fußsohlen zusammen, Füße nah zum Körper.'},
   {p:{hfL:95,hfR:95,hyL:50,hyR:50,kfL:140,kfR:140,hrL:-82,hrR:-82,saL:22,saR:22,sfL:5,sfR:5,efL:10,efR:10},c:'Knie ohne Hände nach außen sinken lassen. Abstand Knie zum Boden messen.'}]},
- graetsche:{view:35,vp:30,hl:['trunk'],keys:[
+ graetsche:{muscle:function(p){var t=sm(0,65,v(p,'tf'));return{add:.6+.4*t,ham:.9*t}},
+  legend:'Gelb = wird gedehnt (Adduktoren, Beinbeuger). Rot = übrige Muskeln.',
+  view:35,vp:30,hl:['trunk'],keys:[
   {p:ext(LANGSITZ,{hyL:42,hyR:42,haL:0,haR:0}),c:'Beine weit grätschen, dann ein Stück zurück.'},
   {p:ext(LANGSITZ,{hyL:42,hyR:42,haL:0,haR:0,tf:65,nf:25,sfL:80,sfR:80}),c:'Nach vorn beugen. Rücken darf rund werden. Abstand Stirn zum Boden messen.'}]},
- hocke:{view:90,hl:['legL','legR'],muscle:1,keys:[
+ hocke:{muscle:function(p){var t=v(p,'kfL')/140;return{glute:sm(.35,1,t),quad:sm(.3,.95,t)}}, /* Tiefe aus dem Kniewinkel */
+  legend:'Gelb = arbeitet (Gesäß, Quadrizeps). Rot = stützt.',
+  view:90,hl:['legL','legR'],keys:[
   {p:ext(STAND,{haL:8,haR:8,hrL:-15,hrR:-15}),c:'Füße schulterbreit, Spitzen leicht nach außen.'},
   {p:ext(STAND,{tf:35,hfL:115,hfR:115,kfL:140,kfR:140,afL:-25,afR:-25,haL:14,haR:14,hrL:-15,hrR:-15,sfL:60,sfR:60,efL:30,efR:30}),c:'Tief in die Hocke. Fersen bleiben unten. Halten.'}]},
- laengs:{view:90,hl:['legL','legR'],blocks:1,sides:'L',sideLab:{L:'Links vorn',R:'Rechts vorn'},keys:[
+ laengs:{muscle:function(p){return both(p,function(q){var h=q('hf');return{ham:sm(15,80,h),glute:.5*sm(30,80,h),quad:sm(15,70,-h)}})},
+  legend:'Gelb = wird gedehnt: vorn Beinbeuger und Gesäß, hinten die Vorderseite (Quadrizeps). Rot = übrige Muskeln.',
+  view:90,hl:['legL','legR'],blocks:1,sides:'L',sideLab:{L:'Links vorn',R:'Rechts vorn'},keys:[
   {p:ext(STAND,{hfL:35,hfR:-25,saL:25,saR:25}),c:'Ein Bein vorn, ein Bein hinten. Hüfte gerade.'},
   {p:ext(STAND,{hfL:80,hfR:-75,afL:-10,afR:50,saL:28,saR:28,efL:5,efR:5}),c:'Langsam nach unten. Hände stützen. Abstand Becken zum Boden messen.'}]},
- nerv:{view:90,hl:['legL'],box:{at:1},sides:'L',keys:(function(){
+ nerv:{muscle:function(p){return both(p,function(q){var e=1-sm(5,60,q('kf'));return{ham:e*sm(30,95,q('hf')),calf:e*sm(0,35,-q('af'))}})},
+  legend:'Gelb = unter Spannung (Beinbeuger, Wade). Den Nerv selbst zeigt die Figur nicht.',
+  view:90,hl:['legL'],box:{at:1},sides:'L',keys:(function(){
   var b=ext(STAND,{hfL:80}),s=[];
   function k(p,c,v){b=ext(b,p);s.push({p:b,c:c,v:v})}
   k({hfL:112,kfL:62,afL:20},'Ferse auf eine Kiste zwischen Knie- und Hüfthöhe.');
@@ -241,8 +259,7 @@ function mount(host,k,opt){
       [[0,T,0],[0,0,T],[T,0,0]].forEach(function(o){[e1,e2,add(e2,o),e1,add(e2,o),add(e1,o)].forEach(function(p){tri.push(p[0]-o[0]/2,p[1]-o[1]/2,p[2]-o[2]/2)})});
       shapes.push({v:tri,color:col(.75)})}
     if(d.wall&&!st.nowall){var zw=Math.min(J.pel[2],J.neck[2],J.head[2])-.1;box(-.55,.55,0,1.1,zw-.03,zw,1)}
-    var muscle;if(st.mus){var dp=Math.min(1,(st.p.kfL||0)/140); /* Tiefe der Hocke aus dem Kniewinkel */
-      muscle={work:{glute:sm(.35,1,dp),quad:sm(.3,.95,dp)},ghost:.22,base:[.5,.14,.12]}}
+    var muscle;if(st.mus)muscle={work:d.muscle(st.p),ghost:.22,base:[.5,.14,.12]};
     var img=Muskel.render({w:w,h:h,dpr:dpr,hl:muscle?[]:st.hl,acc:muscle?[242,194,48]:acc,muscle:muscle,shapes:shapes,cam:{yaw:cam.yaw,pitch:cam.pitch,tgt:tgt,dist:dist,foc:foc}});
     c.drawImage(img,0,0,w,h);
     if(muscle){ /* Namensnennung CC BY 4.0 */
